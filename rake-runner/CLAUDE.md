@@ -95,7 +95,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Steel Rake | 150 | reach 2.9, stronger pull |
 | Golden Rake | 450 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
 | Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
-| Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
+| Diamond Rake | 4,000 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
 Rakes are not level-locked; only coin price gates them. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
 
