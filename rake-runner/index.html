@@ -354,6 +354,8 @@ function pop(text,x,y,col,coin){st.pops.push({text,x,y,col:col||'#ffd34d',life:1
 function coinAt(x,y,r,spin){const w=Math.max(.15,Math.abs(Math.cos(spin||0)));ctx.save();ctx.translate(x,y);ctx.scale(w,1);ctx.fillStyle='#7a4f05';ctx.beginPath();ctx.arc(0,r*.12,r,0,7);ctx.fill();const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,'#fffbd0');g.addColorStop(.35,'#ffd84a');g.addColorStop(1,'#f0a91a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.lineWidth=r*.14;ctx.strokeStyle='#a8700a';ctx.stroke();ctx.lineWidth=r*.1;ctx.strokeStyle='#c48a10';ctx.beginPath();ctx.arc(0,0,r*.6,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-r*.35,-r*.4,r*.18,r*.1,-.6,0,7);ctx.fill();ctx.restore()}
 function dirt(x,y,n,col){for(let i=0;i<n;i++)st.parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*320-60,life:.7+Math.random()*.4,c:col||(Math.random()<.5?'#5a3518':'#7a4a26'),r:2+Math.random()*4})}
 
+// Perfect zone: a band in the middle of the rake's reach (0.6 to rake.reach), so it sits centred in the yellow zone
+const perfectZone=R=>{const c=(0.6+R.reach)/2;return [c-.28,c+.28]};
 function stroke(){
   if(!running)return;
   const R=rake();
@@ -378,7 +380,8 @@ function stroke(){
     else{st.stam-=20;st.streak=0;shake=.35;pop('CLANG! −20',hx,H*.55,'#ff6b5a');dirt(hx,hY,14,'#9a9a9a')}
     return;
   }
-  const perfect=(z>0.75&&z<1.25)||(R.auto&&st.strokes%10===0);
+  const [p0,p1]=perfectZone(R);
+  const perfect=(z>p0&&z<p1)||(R.auto&&st.strokes%10===0);
   st.streak=perfect?st.streak+1:0;
   const bonus=st.streak>=5?2:1;
   const base=perfect?(Math.random()<.3?2:1):(Math.random()<.25?1:0);
@@ -512,7 +515,7 @@ function ground(){
   const R=rake();
   ctx.fillStyle='rgba(255,211,77,.16)';
   quad(st.lane-.3,st.lane+.3,0.6,R.reach,'rgba(255,211,77,.14)');
-  quad(st.lane-.4,st.lane+.4,0.75,1.25,'rgba(255,211,77,.24)');
+  const [p0,p1]=perfectZone(R);quad(st.lane-.4,st.lane+.4,p0,p1,'rgba(255,211,77,.3)');
 }
 function shade(hex,a){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,p=Math.abs(a);r=Math.round(r+(f-r)*p);g=Math.round(g+(f-g)*p);b=Math.round(b+(f-b)*p);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 function rnd(seed){const x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}

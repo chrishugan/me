@@ -12,7 +12,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Stroke impulse: `v = min(17, v + 3.6 * rake.power)`; speed decays by `v -= v * 1.35 * dt`.
 - Camera bobs with speed. No camera tilt when switching rows.
 - A yellow zone in front of the rake shows reach. A wider, shorter, brighter center band is the **Perfect** zone.
-  - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: z 0.75–1.25.
+  - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: a band 0.56 deep centred in the pickup zone, i.e. centre c = (0.6 + reach) / 2, from c − 0.28 to c + 0.28 (Rusty Rake: 1.22–1.78; Diamond Rake: 1.62–2.18).
   - When raking, crops in reach are preferred over rocks.
 
 ## Crops, coins, stamina
