@@ -296,7 +296,9 @@ function fieldAt(gi){
   const crops=21+rd*10+L;
   // rounds 1-5 get clearly harder; each new level only adds 0.01% (level 100 is 1% harder than level 1)
   // a field only gets longer than its normal length when it needs room for its crops (rows no closer than 1.3 m)
-  const len=Math.max(Math.round((105+rd*50)*lvHard(L)),Math.ceil(crops*1.25*1.3+12));
+  // rounds 4 and 5 are a little shorter on the first levels (same crops, so they sit closer together), easing back to full length by level 20
+  const early=Math.max(0,1-L/19)*[0,0,0,.15,.3][rd];
+  const len=Math.max(Math.round((105+rd*50)*(1-early)*lvHard(L)),Math.ceil(crops*1.25*1.3+12));
   // the share you must collect drops as crops pile up, so the number needed never outpaces a human
   const needCount=Math.min(Math.ceil(crops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE));
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,len,
