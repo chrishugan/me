@@ -71,6 +71,15 @@ details.how summary{font-weight:800;cursor:pointer}
 .coin::after{content:'';position:absolute;inset:32%;border-radius:50%;box-shadow:inset 0 0 0 .07em #c48a10}
 .note{font-size:13px;opacity:.75;margin-top:12px}
 [hidden]{display:none!important}
+.lvt{z-index:4;flex-direction:column;cursor:pointer;padding:24px}
+.lvtc{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:lvtIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.lvtc small{font:800 15px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.lvtc b{font:clamp(64px,20vw,96px)/1 'Lilita One',sans-serif;color:var(--straw);text-shadow:0 5px 0 var(--ink)}
+.lvtc span{font:clamp(30px,9vw,40px)/1.1 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 var(--ink);text-wrap:balance}
+.lvtc em{font-style:normal;font-weight:800;margin-top:10px;background:rgba(42,26,14,.72);color:#fff;border-radius:999px;padding:6px 14px}
+.lvt .tap{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#fff;font-weight:800;opacity:.8;text-shadow:0 2px 4px #0008}
+@keyframes lvtIn{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lvtc{animation:none}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -137,6 +146,16 @@ details.how summary{font-weight:800;cursor:pointer}
       <button class="btn alt" id="toFields2">All fields</button>
       <button class="btn alt" id="shop3">Rake shop</button>
     </div>
+  </div>
+
+  <div class="ov lvt" id="lvt" hidden>
+    <div class="lvtc" id="lvtc">
+      <small>Level complete! Now entering</small>
+      <b id="lvtN">Level 2</b>
+      <span id="lvtT">Sunset Farm</span>
+      <em id="lvtR">Round 1 · Carrot Patch</em>
+    </div>
+    <div class="tap">Tap to start</div>
   </div>
 
   <div class="ov" id="ad" hidden style="z-index:5;background:#111">
@@ -584,7 +603,7 @@ function loop(ts){
 // ---------- flow ----------
 let hintShown=true;
 function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style.opacity=0,1500)}}
-const hideAll=()=>{for(const id of['start','over','win','shop'])$(id).hidden=true};
+const hideAll=()=>{for(const id of['start','over','win','shop','lvt'])$(id).hidden=true};
 function begin(ix){if(ix!=null)fieldIx=ix;CUR=fieldAt(fieldIx);reset();spawn();running=true;pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
 function gameOver(gate){
@@ -625,7 +644,19 @@ function renderFields(){
 function showFields(){hideAll();viewLevel=Math.floor(fieldIx/5);renderFields();$('start').hidden=false}
 $('fields').addEventListener('click',e=>{const v=e.target.closest('.lvb');if(v&&!v.disabled){viewLevel+=+v.dataset.d;renderFields();return}const b=e.target.closest('.fl');if(b&&!b.disabled)begin(+b.dataset.f)});
 $('again').onclick=()=>begin();
-$('next').onclick=()=>begin(fieldIx+1);
+$('next').onclick=()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1);
+// level transition: shows the new level number and farm name, then starts round 1 (tap to skip)
+let lvtTimer=0;
+function levelIntro(ix){
+  const f=fieldAt(ix),ov=$('lvt');
+  hideAll();
+  $('lvtN').textContent='Level '+f.level;$('lvtT').textContent=f.theme;$('lvtR').textContent='Round 1 · '+f.name;
+  ov.style.background='linear-gradient('+f.sky[0]+','+f.sky[1]+' 62%,'+f.grass+' 62%,'+f.grass+' 72%,'+f.soil[0]+' 72%)';
+  const c=$('lvtc');c.style.animation='none';void c.offsetWidth;c.style.animation='';
+  ov.hidden=false;
+  const go=()=>{clearTimeout(lvtTimer);ov.onclick=null;if(!ov.hidden)begin(ix)};
+  clearTimeout(lvtTimer);lvtTimer=setTimeout(go,2600);ov.onclick=go;
+}
 $('toFields').onclick=showFields;$('toFields2').onclick=showFields;
 $('revive').onclick=()=>{
   if(save.coins<50||st.revived)return;save.coins-=50;persist();

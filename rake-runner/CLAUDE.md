@@ -39,6 +39,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   3. Pumpkin Patch — 65% — Medium
   4. Rocky Ridge — 60% — Hard
   5. Final Field — 55% — Expert
+- After clearing round 5, the **Next level** button shows a full-screen transition in the new farm's colours: "Level N", the farm name (e.g. Sunset Farm) and "Round 1 · Carrot Patch". It starts round 1 after about 2.6 s, or straight away on a tap.
 - A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
 - Scaling (L = level index from 0, rd = round index 0–4):
   - length = 105 + rd*50 + min(100, L*7) meters (105 m for level 1 round 1, up to 405 m late in the game)
