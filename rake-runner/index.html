@@ -322,12 +322,13 @@ function update(dt){
   for(const o of st.objs){
     const z=o.w-st.dist;
     const hzd=o.k==='rock'||o.k==='puddle';
-    if(!o.done&&z<0){
+    // puddles trigger as you step in (z<0.8, still on screen); everything else when it reaches you
+    if(!o.done&&z<(o.k==='puddle'?0.8:0)){
       o.done=true;
       // hazards only count if you are actually over them right now; swiping next to one, or into its row after passing it, is safe
       if(hzd?Math.abs(st.camX-o.lane)<0.3:o.lane===st.lane){
         if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;pop('Tripped! −15',W/2,H*.55,'#ff6b5a')}
-        else if(o.k==='puddle'){st.v*=.35;pop('Splash!',W/2,H*.6,'#8fd3ff')}
+        else if(o.k==='puddle'){st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
         else{st.streak=0}
       } else if(o.k!=='rock'&&o.k!=='puddle'){/* missed crop in other row */}
     }

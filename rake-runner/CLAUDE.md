@@ -27,7 +27,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Hazards
 - **Rocks**: raking only hits a rock if it is directly in front of the rake (z 0.8–1.15) → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: judged once, at the moment the player reaches them (z crosses 0), and only if the player is actually in that row (camera within 0.3 of the row). Swiping next to a hazard, or into its row after passing it, never triggers it. Rock = trip (−15 stamina, stop). Puddle = speed × 0.35.
+- **Rocks/puddles when passing**: judged once: a puddle as the player steps into it (z < 0.8, while it is still on screen, with a burst of water droplets), a rock at the moment the player reaches it (z crosses 0), and only if the player is actually in that row (camera within 0.3 of the row). Swiping next to a hazard, or into its row after passing it, never triggers it. Rock = trip (−15 stamina, stop). Puddle = speed × 0.35.
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
