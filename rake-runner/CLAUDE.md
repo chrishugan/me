@@ -53,7 +53,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
 
 ## In-game menu
-- A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far.
+- A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far. The game also auto-pauses when the player leaves the app or switches tabs. A paused round is saved, so after a reload the player is back on the pause menu and Resume continues from the same spot (same distance, crops, stamina and coins).
 
 ## Rake shop (coins)
 | Rake | Cost | Perk |

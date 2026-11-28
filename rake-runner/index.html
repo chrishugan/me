@@ -623,18 +623,32 @@ let hintShown=true;
 function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style.opacity=0,1500)}}
 const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause'])$(id).hidden=true};
 // in-game menu: pause, then resume, restart, or jump to any unlocked level
-function openMenu(){
-  if(!running)return;running=false;
+function showPause(){
   $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round+': '+CUR.name;
-  $('pause').hidden=false;$('resume').focus();
+  hideAll();$('pause').hidden=false;
 }
+function openMenu(){
+  if(!running)return;running=false;saveRun();showPause();
+}
+// a paused round is kept (in this browser) so a page reload brings the player back to the same spot
+const runData=()=>(!running&&!$('pause').hidden&&st)?{fieldIx,st:Object.assign({},st,{rng:null,parts:[],pops:[],flyc:[]})}:null;
+function saveRun(){try{const d=runData();if(d)localStorage.setItem('rakeRunnerRun',JSON.stringify(d));else localStorage.removeItem('rakeRunnerRun')}catch(e){}}
+function clearRun(){try{localStorage.removeItem('rakeRunnerRun')}catch(e){}}
+function restoreRun(d){
+  if(!d||!d.st||d.fieldIx==null||d.fieldIx>save.cleared)return false;
+  fieldIx=d.fieldIx;CUR=fieldAt(fieldIx);st=Object.assign(d.st,{rng:seeded(fieldIx*7919+12345),laid:true,anim:-1});
+  running=false;showPause();hintShown=false;$('hint').style.opacity=0;return true;
+}
+// auto-pause when the player leaves the app or switches tabs
+document.addEventListener('visibilitychange',()=>{if(document.hidden)openMenu()});
+window.addEventListener('pagehide',()=>{if(running)openMenu();else saveRun()});
 $('menuBtn').onclick=e=>{e.currentTarget.blur();openMenu()};
-$('resume').onclick=()=>{$('pause').hidden=true;last=0;running=true};
+$('resume').onclick=()=>{$('pause').hidden=true;clearRun();last=0;running=true};
 $('restart').onclick=()=>{bank();begin(fieldIx)};
-$('pickLevel').onclick=()=>{bank();showFields()};
-function begin(ix,quiet){if(ix!=null)fieldIx=ix;CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
+$('pickLevel').onclick=()=>{clearRun();bank();showFields()};
+function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
-function gameOver(gate){
+function gameOver(gate){clearRun();
   running=false;const earned=bank();
   $('oTitle').textContent=gate?'Not enough crops!':'Out of stamina!';
   $('oDist').textContent=Math.floor(st.dist);$('oCoins').textContent=earned;$('oCrops').textContent=st.crops;
@@ -644,7 +658,7 @@ function gameOver(gate){
   $('revive').innerHTML=st.revived?'Revive used':'Keep farming (50 <i class="coin"></i>)';
   $('over').hidden=false;
 }
-function win(){
+function win(){clearRun();
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   let bonus=first?f.reward:Math.round(f.reward*.2);const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
@@ -744,7 +758,15 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 
 viewLevel=Math.floor(save.cleared/5);fieldIx=Math.min(save.cleared,fieldIx);renderFields();spawn();
-requestAnimationFrame(loop);
+// boot: restore a paused round if there is one (from a live app update, or from this browser's saved copy)
+function startGame(data){
+  let run=data&&data.run;
+  if(!run){try{run=JSON.parse(localStorage.getItem('rakeRunnerRun')||'null')}catch(e){}}
+  if(run&&!restoreRun(run))clearRun();
+  requestAnimationFrame(loop);
+}
+try{window.claude?.hot?.snapshot?.(()=>{if(running){running=false;showPause()}return {run:runData()}})}catch(e){}
+if(window.claude?.hot?.ready)window.claude.hot.ready(startGame);else startGame(window.claude?.hot?.data??{});
 }
 </script>
 </body>
