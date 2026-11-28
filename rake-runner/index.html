@@ -842,8 +842,14 @@ const PIX={
 };
 function mixHex(a,b,t){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const c=[16,8,0].map(sh=>Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t));return '#'+((1<<24)|(c[0]<<16)|(c[1]<<8)|c[2]).toString(16).slice(1)}
 const thumbCache={};
+const CROP_PIX={carrot:{pal:{g:'#3fa34d',o:'#f47b20'},art:['.gg.','.oo.','.oo.','..o.']},
+  potato:{pal:{b:'#c09060',d:'#8a6238'},art:['....','.bb.','bdbb','.bb.']},
+  pumpkin:{pal:{g:'#4c7a26',o:'#f28a1c',d:'#c9650c'},art:['..g.','oooo','odoo','oooo']}};
+// which crops a round is about: the one it is mostly made of, or all of them when the mix is even
+function roundCrops(rd){const k=ROUNDS[rd].kinds,c={};k.forEach(x=>c[x]=(c[x]||0)+1);const main=Object.keys(c).filter(x=>c[x]>1);return main.length?main:Object.keys(c)}
 function roundThumb(gi){
-  const L=Math.floor(gi/5);if(thumbCache[L])return thumbCache[L];
+  if(thumbCache[gi])return thumbCache[gi];
+  const L=Math.floor(gi/5),rd=gi%5;
   const t=themeAt(L),base=THEMES[L%THEMES.length],sp=PIX[base.name],N=16;
   const c=document.createElement('canvas');c.width=N;c.height=N;const g=c.getContext('2d');
   const px1=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
@@ -863,7 +869,10 @@ function roundThumb(gi){
   if(t.weather==='sprinkles')[[1,2,'#ff4f7b'],[13,4,'#5fd06a'],[2,9,'#6fb6ff'],[14,9,'#ffd34d']].forEach(([x,y,col])=>px1(x,y,col));
   if(t.fog>1.5||t.fogWash){g.fillStyle='rgba(230,235,240,.35)';g.fillRect(0,8,N,5)}
   if(t.tint){g.fillStyle=t.tint;g.fillRect(0,0,N,N)}
-  return thumbCache[L]=c.toDataURL('image/png');
+  // the round's crop(s) sit on the ground: bottom-right, or centred when there are three
+  const cr=roundCrops(rd),wTot=cr.length*5-1;let cx=cr.length>2?Math.floor((N-wTot)/2):N-wTot-2;
+  for(const k of cr){const spc=CROP_PIX[k];spc.art.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')px1(cx+x,11+y,spc.pal[ch])}));cx+=5}
+  return thumbCache[gi]=c.toDataURL('image/png');
 }
 function renderFields(){
   const maxL=Math.floor(save.cleared/5);viewLevel=Math.max(0,Math.min(viewLevel,maxL));
