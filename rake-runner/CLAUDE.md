@@ -41,7 +41,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   5. Final Field — 55% — Expert
 - A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
 - Scaling (L = level index from 0, rd = round index 0–4):
-  - length = 90 + rd*45 + min(90, L*6) meters (90 m for level 1 round 1, up to 360 m late in the game)
+  - length = 105 + rd*50 + min(100, L*7) meters (105 m for level 1 round 1, up to 405 m late in the game)
   - hazard rate = min(0.62, 0.22 + rd*0.06 + min(0.14, L*0.012)), rising +0.06 across a round
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
