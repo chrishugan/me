@@ -326,6 +326,8 @@ const Platform={
 };
 {const s=Platform.load();if(s&&s.owned)save=Object.assign(save,s)}
 const persist=()=>Platform.save(save);
+// one-time owner gift (prototype only, remove before release): adds the Pitchfork and Diamond Rake once
+if(!save.giftFD){for(const id of ['fork','diamond'])if(!save.owned.includes(id))save.owned.push(id);save.giftFD=true;persist()}
 const rake=()=>RAKES.find(r=>r.id===save.equip)||RAKES[0];
 
 const $=id=>document.getElementById(id);
