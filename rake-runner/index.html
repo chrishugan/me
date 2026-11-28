@@ -285,7 +285,7 @@ function themeAt(L){
 const lvHard=L=>1+L*.0001;
 const HAZ_NEAR=.6; // near (bottom) end of the yellow zone: hazards stay dangerous all the way down to here
 const HAZ_HALF=.25; // how far a rock or puddle reaches in front of/behind its centre (metres)
-const TRIP_COINS=10; // coins lost when you trip on a rock
+const TRIP_COINS=5; // coins lost when you trip on a rock
 const IDLE_DRAIN=1; // stamina per second while standing still
 // levels 1 and 2 have fewer rocks and puddles (80% / 90%) and about twice as many golden carrots, so new players can learn
 const earlyEase=L=>L===0?.8:L===1?.9:1;
@@ -467,7 +467,7 @@ function update(dt){
         if(Math.min(pz,z)-HAZ_HALF<b1&&Math.max(pz,z)+HAZ_HALF>HAZ_NEAR&&(o.lane===st.lane||Math.abs(st.camX-o.lane)<0.4)){
           o.done=true;o.hit=true;
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;
-            // tripping also costs 10 coins: taken from this round's coins first, then from the bank, never below 0
+            // tripping also costs 5 coins: taken from this round's coins first, then from the bank, never below 0
             const lose=Math.min(TRIP_COINS,st.coins+save.coins),fromRun=Math.min(st.coins,lose);st.coins-=fromRun;save.coins-=lose-fromRun;if(lose-fromRun>0)persist();
             pop('Tripped! −15',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
           else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#7fe7f0');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
