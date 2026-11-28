@@ -52,7 +52,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - smart hazards, more common in harder rounds and later in a round: trap rocks right behind a crop in the same row (so a greedy rake trips you; chance 0 / 3 / 7 / 11 / 16% per crop for rounds 1–5, scaled up toward the end), and squeezes where two of three rows are blocked (up to 10 / 18 / 26 / 35 / 45% of hazard rows near the end). One row is always open at any spot.
   - when rows are packed closer than the usual 3 m, each row gets proportionally fewer rocks/puddles, so hazards per metre stay the same as level 1
   - Checked with a simulated player limited to 6–10 taps/swipes per second: every round passes at levels 50, 100, 200, 500 and 1000 (level 1 round 5 is the hardest for slow players because its crops, and so stamina refills, are far apart)
-  - stamina drain/sec = (3.0 + rd*0.4) × h
+  - stamina drain/sec = 3.0 + rd*0.4 (3.0 / 3.4 / 3.8 / 4.2 / 4.6 for rounds 1–5), the same on every level. All stamina numbers (drain, 1.6 per stroke, 2.5 per miss, +5 per crop, +15 golden carrot, +1 on a Perfect) never change with level, even at level 200,000.
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20% (rewards still grow 15% per level; this is not difficulty)
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
 - 10 worlds cycle in this order (farms first, then wilder places; bright and dark alternate). Every world keeps the same road, rows, crops, hazards, fence line and rake; only scenery changes:
