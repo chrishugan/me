@@ -49,7 +49,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
 - 10 themes cycle in this order, mixing bright and dark settings so the gloomy ones (Rainy, Moonlit, Foggy, Stormy) are never back to back: Sunny Fields, Autumn Orchard (orange trees), Rainy Meadow (rain, clouds, more puddles), Desert Ranch, Moonlit Pasture (night, stars), Snowy Acres (snowfall, snowy trees, white ground), Blossom Grove (pink trees), Foggy Hollow, Sunset Valley, Stormy Night (night + rain). Theme order and names do not affect crop counts or difficulty, which depend only on level and round number.
-- There are exactly 10 level looks. After level 10 they repeat in the same order with the same name and look (level 11 = Sunny Fields, level 12 = Autumn Orchard, …), while the level number keeps counting up forever (Level 11, Level 12, … Level 100, …). Difficulty and crop counts keep following the level number.
+- There are exactly 10 level looks. After level 10 they repeat in the same order with the same look, and the name gets a Roman numeral for how many times that look has come up (level 11 = Sunny Fields II, level 12 = Autumn Orchard II, level 21 = Sunny Fields III, level 100 = Stormy Night X; the first time has no numeral), while the level number keeps counting up forever (Level 11, Level 12, … Level 100, …). Difficulty and crop counts keep following the level number.
 - Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
 
 ## In-game menu

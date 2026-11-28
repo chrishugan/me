@@ -230,8 +230,10 @@ const ROUNDS=[
   {name:'Rocky Ridge',kinds:['potato','pumpkin','carrot'],tag:'Hard'},
   {name:'Final Field',kinds:['carrot','potato','pumpkin'],tag:'Expert'}
 ];
-// 10 level looks that repeat in order forever; the level number keeps counting up (Level 11 looks like Level 1, and so on)
-function themeAt(L){const base=THEMES[L%THEMES.length];return Object.assign({},base,{sky:base.sky.slice()})}
+// 10 level looks that repeat in order forever; the level number keeps counting up.
+// Repeats get a Roman numeral for how many times that look has come up: Level 11 = Sunny Fields II, Level 100 = Stormy Night X.
+function roman(n){let r='';for(const [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=t;n-=v}return r}
+function themeAt(L){const base=THEMES[L%THEMES.length],times=Math.floor(L/THEMES.length)+1;return Object.assign({},base,{sky:base.sky.slice(),name:base.name+(times>1?' '+roman(times):'')})}
 function fieldAt(gi){
   const L=Math.floor(gi/5),rd=gi%5,th=themeAt(L),R=ROUNDS[rd];
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,
