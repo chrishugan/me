@@ -999,8 +999,8 @@ function renderShop(){
   const w=Math.ceil((adLast+60000-performance.now())/1000);$('adCoins').innerHTML=w>0?'📺 Next ad in '+w+'s':'📺 Watch ad · +'+AD_COINS+' <i class="coin"></i>';
   $('list').innerHTML=RAKES.map(r=>{
     const own=save.owned.includes(r.id),on=save.equip===r.id,locked=!own&&levelReached()<r.unlock;
-    const label=on?'Equipped':own?'Equip':locked?'🔒 Level '+r.unlock:r.cost+' <i class="coin"></i>';
-    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small>'+(locked?'<small class="unl">Unlocks at Level '+r.unlock+' · '+r.cost+' coins</small>':'')+'</div><button data-id="'+r.id+'" class="'+(on?'on':locked?'lock':(!own&&save.coins<r.cost?'poor':''))+'" '+(locked?'disabled aria-label="Unlocks at level '+r.unlock+'"':!own&&save.coins<r.cost?'disabled aria-label="'+r.cost+' coins, not enough coins yet"':'')+'>'+label+'</button></div>';
+    const label=on?'Equipped':own?'Equip':r.cost+' <i class="coin"></i>'; // locked rakes show their price in red
+    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small>'+(locked?'<small class="unl">Unlocks at Level '+r.unlock+'</small>':'')+'</div><button data-id="'+r.id+'" class="'+(on?'on':(locked||(!own&&save.coins<r.cost))?'poor':'')+'" '+(locked?'disabled aria-label="'+r.cost+' coins, unlocks at level '+r.unlock+'"':!own&&save.coins<r.cost?'disabled aria-label="'+r.cost+' coins, not enough coins yet"':'')+'>'+label+'</button></div>';
   }).join('');
 }
 $('list').addEventListener('click',e=>{

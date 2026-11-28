@@ -97,7 +97,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Pitchfork | 1,000 | Level 5 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | Level 7 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from Level 2, Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show a grey "🔒 Level N" button and "Unlocks at Level N · price". Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
+Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from Level 2, Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show their price in red on the button (can't be bought yet) with "Unlocks at Level N" underneath the description. Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
 
 ## Monetization
 - Revive: when you run out of stamina, about half the time you're offered a chance to keep going: watch an ad, or spend 75 coins (one revive per run). Otherwise only Retry is shown. No revive when failing at the gate.
