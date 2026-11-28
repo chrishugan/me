@@ -47,7 +47,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - crops in the field = max(10, 20 + rd*10 − L): +10 per round within a level, and every round has 1 fewer crop each new level (level 1: 20/30/40/50/60, level 2: 19/29/39/49/59, level 3: 18/28/38/48/58, …)
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
-  - clear bonus = [40,60,90,130,200][rd] × (1 + L*0.15); replays pay 20%
+  - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
 - 10 worlds cycle in this order (farms first, then wilder places; bright and dark alternate). Every world keeps the same road, rows, crops, hazards, fence line and rake; only scenery changes:
   1. Sunny Fields: green hills, round trees, hay bales
   2. Autumn Orchard: orange trees
@@ -85,7 +85,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Rakes are not level-locked; only coin price gates them. Clear bonuses are tuned so a player who buys them in order (first clears only, no ads or packs) can afford Steel in level 1 (round 3), Golden in level 2 (round 1), Pitchfork in level 3 (round 3) and Diamond in level 7 (round 4).
+Rakes are not level-locked; only coin price gates them.
 
 ## Monetization
 - Revive: 50 coins, or watch an ad (one revive per run). No revive when failing at the gate.
