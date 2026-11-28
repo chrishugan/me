@@ -16,7 +16,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - When raking, crops in reach are preferred over rocks.
 
 ## Crops, coins, stamina
-- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). If you stop raking, stamina stays where it is. Each stroke costs 0.6 stamina (was 0.8, lowered with the smaller stroke push).
+- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). If you stop raking, stamina stays where it is. Each stroke costs 0.7 stamina.
 - Crops restore stamina: carrot +3, potato +4, pumpkin +6, golden carrot +18 (+1 extra on a Perfect).
 - Golden carrot also gives a small speed boost (+4 speed, cap 18).
 - Coins per crop:

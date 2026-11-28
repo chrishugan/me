@@ -375,7 +375,7 @@ function stroke(){
   const R=rake();
   st.anim=0;st.strokes++;
   st.v=Math.min(17,st.v+2.7*R.power); // each stroke's push (was 3.6)
-  st.stam-=.6; // stamina per stroke (was 0.8; lowered with the smaller push so a metre costs about the same)
+  st.stam-=.7; // stamina per stroke
   hideHint();
   let best=null,rock=null;
   for(const o of st.objs){
