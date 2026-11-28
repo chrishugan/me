@@ -233,22 +233,28 @@ const ROUNDS=[
 // 10 level looks that repeat in order forever (with a twist each time); the level number keeps counting up.
 // Repeats get a Roman numeral for how many times that look has come up: Level 11 = Sunny Fields II, Level 100 = Stormy Night X.
 function roman(n){let r='';for(const [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=t;n-=v}return r}
+// Twists for repeated looks. Each one changes the scene a lot; they rotate so every repeat looks different.
+const TWIST_ORDER=['night','fog','storm','dusk','snow','lightning'];
+const SEASON_TREES=['#d9772a','#f2a6c8','#e0c040','#c0392b','#6fd0c0','#9b6bd6'];
+const CLASH={night:['dusk'],dusk:['night'],storm:['snow'],snow:['storm']};
 function themeAt(L){
-  const base=THEMES[L%THEMES.length],times=Math.floor(L/THEMES.length)+1,cyc=times-1;
+  const bi=L%THEMES.length,base=THEMES[bi],times=Math.floor(L/THEMES.length)+1,cyc=times-1;
   const t=Object.assign({},base,{sky:base.sky.slice(),name:base.name+(times>1?' '+roman(times):'')});
-  // every repeat gets a twist on the look, rotating through the ones that suit this level; from the 6th time on, two twists at once
   if(cyc>0){
-    const fx=[];
-    if(!base.night)fx.push('dusk');
-    fx.push('fog');
-    if(!base.weather)fx.push('rain');
-    if(base.night||base.weather==='rain')fx.push('lightning');
-    const pick=[fx[(cyc-1)%fx.length]];if(cyc>=5&&fx.length>1)pick.push(fx[cyc%fx.length]);
+    const ok={night:!base.night,dusk:!base.night,fog:true,storm:!base.weather,snow:!base.snow&&!base.weather&&bi!==3,lightning:!!(base.night||base.weather==='rain')};
+    const fx=TWIST_ORDER.filter(e=>ok[e]);
+    const pick=[fx[(cyc-1+bi)%fx.length]]; // offset by look, so neighbouring levels get different twists
+    // from the 6th time (VI) on, add a second twist that goes with the first
+    if(cyc>=5)for(let k=1;k<fx.length;k++){const e=fx[(cyc-1+bi+k)%fx.length];if(!(CLASH[pick[0]]||[]).includes(e)){pick.push(e);break}}
+    // trees change colour on most repeats (like a new season), unless the twist sets its own
+    if(!base.snow)t.tree=SEASON_TREES[(cyc+bi)%SEASON_TREES.length];
     for(const e of pick){
-      if(e==='dusk'){t.sky=[shade(base.sky[0],-.18),shade(base.sky[1],-.1)];t.hill=shade(base.hill,-.1);t.grass=shade(base.grass,-.08);t.dusk=true}
-      if(e==='fog')t.fog=Math.max(base.fog||1,1.6)+(base.fog?.4:0);
-      if(e==='rain'){t.weather='rain';t.puddles=1.4;t.sun=null}
-      if(e==='lightning')t.lightning=true;
+      if(e==='night'){t.night=true;t.sky=['#0b1430','#2a3a6e'];t.sun='#f4f1d0';t.hill=shade(t.hill,-.5);t.grass=shade(t.grass,-.5);t.tree=shade(t.tree,-.45);t.soil=shade(t.soil,-.35)}
+      if(e==='dusk'){t.dusk=true;t.sky=['#3d2c6b','#ff8a5c'];t.sun='#ff9a5a';t.hill=shade(t.hill,-.25);t.grass=shade(t.grass,-.2);t.tree=shade(t.tree,-.2);t.soil=shade(t.soil,-.15)}
+      if(e==='fog'){t.fog=2.8;t.fogWash=true}
+      if(e==='storm'){t.weather='rain';t.puddles=1.7;t.sun=null;t.sky=[shade(t.sky[0],-.4),shade(t.sky[1],-.3)];t.hill=shade(t.hill,-.15);t.grass=shade(t.grass,-.15)}
+      if(e==='snow'){t.weather='snow';t.snow=true;t.hill='#eef3f6';t.grass='#dfe8ee';t.sky=[shade(t.sky[0],.3),shade(t.sky[1],.4)];t.tree='#2f6a4a'}
+      if(e==='lightning'){t.lightning=true;t.sky=[shade(t.sky[0],-.3),shade(t.sky[1],-.3)]}
     }
     t.fx=pick;
   }
@@ -438,7 +444,7 @@ function ground(){
   quad(st.lane-.3,st.lane+.3,0.6,R.reach,'rgba(255,211,77,.14)');
   quad(st.lane-.4,st.lane+.4,0.75,1.25,'rgba(255,211,77,.24)');
 }
-function shade(hex,a){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,p=Math.abs(a);r=Math.round(r+(f-r)*p);g=Math.round(g+(f-g)*p);b=Math.round(b+(f-b)*p);return 'rgb('+r+','+g+','+b+')'}
+function shade(hex,a){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,p=Math.abs(a);r=Math.round(r+(f-r)*p);g=Math.round(g+(f-g)*p);b=Math.round(b+(f-b)*p);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 function rnd(seed){const x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function mound(u,col){
   const g=ctx.createLinearGradient(0,-u*.3,0,u*.1);g.addColorStop(0,shade(col,.18));g.addColorStop(1,shade(col,-.35));
@@ -539,10 +545,11 @@ function fog(){
 function weather(t){
   const f=FD();
   if(f.night){ctx.fillStyle='rgba(10,15,40,.18)';ctx.fillRect(0,0,W,H)}
-  if(f.dusk){ctx.fillStyle='rgba(60,30,60,.1)';ctx.fillRect(0,0,W,H)}
-  if(f.lightning){const now=performance.now()/1000,k=Math.floor(now/5),ph=now-k*5;
+  if(f.dusk){ctx.fillStyle='rgba(120,40,90,.18)';ctx.fillRect(0,0,W,H)}
+  if(f.fogWash){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(225,230,235,.45)');g.addColorStop(.6,'rgba(225,230,235,.25)');g.addColorStop(1,'rgba(225,230,235,.08)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(f.lightning){const now=performance.now()/1000,k=Math.floor(now/3),ph=now-k*3;
     if(ph<.3){const x0=W*(.15+.7*rnd(k+3));ctx.strokeStyle='rgba(255,255,230,'+(1-ph/.3)+')';ctx.lineWidth=4;ctx.shadowColor='#fff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x0,0);let x=x0,y=0;for(let i=1;i<=6;i++){x+=(rnd(k*7+i)-.5)*W*.12;y=hy()*.9*i/6;ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
-      ctx.fillStyle='rgba(255,255,255,'+(.25*(1-ph/.3))+')';ctx.fillRect(0,0,W,H)}}
+      ctx.fillStyle='rgba(255,255,255,'+(.4*(1-ph/.3))+')';ctx.fillRect(0,0,W,H)}}
   if(f.weather==='rain'){
     ctx.fillStyle='rgba(30,40,60,.12)';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();
