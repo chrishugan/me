@@ -284,6 +284,7 @@ function themeAt(L){
 }
 const lvHard=L=>1+L*.0001;
 const HAZ_HALF=.05; // tiny allowance so a rock/puddle whose centre touches the band's far edge counts
+const FORK_LAST=.07; // with the Pitchfork, a rock you haven't raked trips you only in this last stretch of the band (m)
 const FORK_ROCK_EXTRA=1.3; // the Pitchfork reaches this much further for rocks, so you can smash them in time
 const PERFECT_BOOST=3; // extra speed from a Perfect hit (golden carrot gives 5, or 6 when raked Perfect)
 const TRIP_COINS=5; // coins lost when you trip on a rock
@@ -471,7 +472,10 @@ function update(dt){
         // a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to. Nothing
         // behind the band drags you, and swiping to another row before it enters the band slides you past it.
         const [b0,b1]=perfectZone(rake()),pz=o.pz??z;o.pz=z;
-        if(Math.min(pz,z)-HAZ_HALF<b1&&Math.max(pz,z)>b0&&o.lane===st.lane){
+        // with the Pitchfork a rock only trips you in the last stretch of the band (FORK_LAST nearest you), so you have the
+        // whole band to rake it first
+        const top=(o.k==='rock'&&rake().breaks)?b0+FORK_LAST:b1;
+        if(Math.min(pz,z)-HAZ_HALF<top&&Math.max(pz,z)>b0&&o.lane===st.lane){
           o.done=true;o.hit=true;
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;
             // tripping also costs 5 coins: taken from this round's coins first, then from the bank, never below 0
