@@ -9,14 +9,14 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 ## Core gameplay
 - First-person view: the player holds a rake (only the rake is drawn, no hands or gloves). Each rake stroke pulls the player forward. Stop raking, stop moving.
 - **Swipe down or tap** = rake stroke. **Swipe left/right** = switch between 3 rows. Keyboard in prototype: ↓/space, ←/→.
-- Stroke impulse: `v = min(17, v + 3.6 * rake.power)`; speed decays by `v -= v * 1.35 * dt`.
+- Stroke impulse: `v = min(17, v + 2.7 * rake.power)` (was 3.6; each stroke moves you about 2 m instead of 2.7 m); speed decays by `v -= v * 1.35 * dt`.
 - Camera bobs with speed. No camera tilt when switching rows.
 - A yellow zone in front of the rake shows reach. A wider, shorter, brighter center band is the **Perfect** zone.
   - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: a band 0.56 deep centred in the pickup zone, i.e. centre c = (0.6 + reach) / 2, from c − 0.28 to c + 0.28 (Rusty Rake: 1.22–1.78; Diamond Rake: 1.62–2.18).
   - When raking, crops in reach are preferred over rocks.
 
 ## Crops, coins, stamina
-- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/6)`; no drain once speed drops below 0.5). If you stop raking, stamina stays where it is. Each stroke costs 0.8 stamina.
+- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). If you stop raking, stamina stays where it is. Each stroke costs 0.6 stamina (was 0.8, lowered with the smaller stroke push).
 - Crops restore stamina: carrot +3, potato +4, pumpkin +6, golden carrot +18 (+1 extra on a Perfect).
 - Golden carrot also gives a small speed boost (+4 speed, cap 18).
 - Coins per crop:

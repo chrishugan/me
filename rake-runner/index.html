@@ -374,8 +374,8 @@ function stroke(){
   if(!running)return;
   const R=rake();
   st.anim=0;st.strokes++;
-  st.v=Math.min(17,st.v+3.6*R.power);
-  st.stam-=.8;
+  st.v=Math.min(17,st.v+2.7*R.power); // each stroke's push (was 3.6)
+  st.stam-=.6; // stamina per stroke (was 0.8; lowered with the smaller push so a metre costs about the same)
   hideHint();
   let best=null,rock=null;
   for(const o of st.objs){
@@ -419,7 +419,7 @@ function update(dt){
   st.dist+=st.v*dt;
   st.camX+=(st.lane-st.camX)*Math.min(1,dt*12);
   // stamina only drains while you are moving; standing still (not raking) keeps it where it is
-  if(st.v>0.5)st.stam-=FD().drain*dt*Math.min(1,st.v/6);
+  if(st.v>0.5)st.stam-=FD().drain*dt*Math.min(1,st.v/8); // full drain from 8 m/s (was 6) to match the gentler stroke push
   if(st.anim>=0){st.anim+=dt/.3;if(st.anim>=1)st.anim=-1}
   spawn();
   for(const o of st.objs){
