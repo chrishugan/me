@@ -80,12 +80,12 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Rake | Cost | Perk |
 |---|---|---|
 | Rusty Rake | free | starter, reach 2.4 |
-| Steel Rake | 150 | reach 2.9, stronger pull |
-| Golden Rake | 450 | 2× coins |
-| Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
-| Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
+| Steel Rake | 100 | reach 2.9, stronger pull |
+| Golden Rake | 300 | 2× coins |
+| Pitchfork | 600 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
+| Diamond Rake | 1,800 | 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Rakes are not level-locked; only coin price gates them.
+Rakes are not level-locked; only coin price gates them. Prices are tuned so a player who buys them in order (first clears only, no ads or packs) can afford Steel in level 1, Golden in level 2, Pitchfork by about level 3–4, and Diamond by level 6–7.
 
 ## Monetization
 - Revive: 50 coins, or watch an ad (one revive per run). No revive when failing at the gate.
