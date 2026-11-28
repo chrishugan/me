@@ -206,7 +206,7 @@ const RAKES=[
   {id:'steel',unlock:1,name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
   {id:'golden',unlock:3,name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',allCoins:true,desc:'1.25× all coins you earn: crops and clear bonuses.'},
   {id:'fork',unlock:5,name:'Pitchfork',cost:1000,reach:2.7,mult:1,power:1.2,head:'#5d6670',handle:'#4d2f1a',breaks:true,desc:'Rake a rock before it reaches you to smash it (30% chance of a coin).'},
-  {id:'diamond',unlock:7,name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,wade:true,desc:'50% chance double crop rake. Goes straight through puddles. 1.5× coins.'}
+  {id:'diamond',unlock:7,name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,wade:true,desc:'40% chance double crop rake. Goes straight through puddles. 1.5× coins.'}
 ];
 // 10 worlds: farms first, then wilder places; bright and dark alternate so gloomy ones never come back to back
 const THEMES=[
@@ -439,7 +439,7 @@ function stroke(){
   const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.35?(Math.random()<.2?2:1):0):(Math.random()<.25?1:0)); // golden carrots always pay at least 1 coin // Perfect: 35% chance of a coin, and 20% of those are 2 coins
   // fractional multipliers (1.25×, 1.5×) pay the extra part as a chance of one more coin, so they average out exactly
   const raw=base*R.mult*bonus,gain=Math.floor(raw)+(Math.random()<raw%1?1:0);
-  const two=R.dbl&&Math.random()<.5;
+  const two=R.dbl&&Math.random()<.4;
   st.coins+=gain;st.crops+=two?2:1;
   if(two)pop('Double crop! ×2',hx,H*.4,'#7fe7f0');
   const food=FOOD[best.k]+(perfect?1:0);
@@ -482,7 +482,7 @@ function update(dt){
             // tripping also costs 5 coins: taken from this round's coins first, then from the bank, never below 0
             const lose=Math.min(TRIP_COINS,st.coins+save.coins),fromRun=Math.min(st.coins,lose);st.coins-=fromRun;save.coins-=lose-fromRun;if(lose-fromRun>0)persist();
             pop('Tripped! −15',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
-          else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#7fe7f0');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
+          else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#3fb3dc');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
           else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
         }else if(z<=b0)o.done=true;
       } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0} // a crop you let pass in your own row breaks the Perfect streak
