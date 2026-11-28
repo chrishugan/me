@@ -146,7 +146,7 @@ details.how summary{font-weight:800;cursor:pointer}
       </div>
       <p id="oLeft"></p>
       <button class="btn ad" id="adRevive">📺 Watch ad to revive</button>
-      <button class="btn red" id="revive">Keep farming (50 <i class="coin"></i>)</button>
+      <button class="btn red" id="revive">Keep farming (75 <i class="coin"></i>)</button>
       <button class="btn" id="again">Retry level</button>
       <button class="btn alt" id="toFields">All levels</button>
       <button class="btn alt" id="shop2">Rake shop</button>
@@ -192,7 +192,7 @@ details.how summary{font-weight:800;cursor:pointer}
       <h2>Rake Shop</h2>
       <p>You have <b id="sCoins">0</b> <i class="coin"></i></p>
       <div class="get">
-        <button class="btn ad" id="adCoins">📺 Watch ad · +20 <i class="coin"></i></button>
+        <button class="btn ad" id="adCoins">📺 Watch ad · +10 <i class="coin"></i></button>
         <div class="packs">
           <button class="pk" data-c="100">100 <i class="coin"></i><small>$0.99</small></button>
           <button class="pk" data-c="700">700 <i class="coin"></i><small>$4.99</small></button>
@@ -857,14 +857,17 @@ $('restart').onclick=()=>{bank();begin(fieldIx)};
 $('pickLevel').onclick=()=>{bank();saveRun();showFields()};
 function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;save.at=fieldIx;persist();CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
+const REVIVE_COST=75,REVIVE_CHANCE=.5,AD_COINS=10;
 function gameOver(gate){clearRun();
   running=false;const earned=bank();
   $('oTitle').textContent=gate?'Not enough crops!':'Out of stamina!';
   $('oDist').textContent=Math.floor(st.dist);$('oCoins').textContent=earned;$('oCrops').textContent=st.crops;
   $('oLeft').textContent=gate?('You reached the gate with '+st.crops+' crops, but Round '+FD().round+' needs '+needed()+' ('+Math.round(FD().need*100)+'%).'):(Math.ceil(st.len-st.dist)+' m to the finish gate.');
-  $('revive').hidden=!!gate;$('adRevive').hidden=!!gate||st.revived;
-  $('revive').disabled=st.revived||save.coins<50;
-  $('revive').innerHTML=st.revived?'Revive used':'Keep farming (50 <i class="coin"></i>)';
+  // the chance to keep going (ad or 75 coins) only shows up some of the time: about half of stamina run-outs, once per run
+  const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
+  $('revive').hidden=!offer;$('adRevive').hidden=!offer;
+  $('revive').disabled=save.coins<REVIVE_COST;
+  $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
 }
 function win(){clearRun();
@@ -959,7 +962,7 @@ function levelIntro(ix){
 }
 $('toFields').onclick=showFields;$('toFields2').onclick=showFields;
 $('revive').onclick=()=>{
-  if(save.coins<50||st.revived)return;save.coins-=50;persist();
+  if(save.coins<REVIVE_COST||st.revived)return;save.coins-=REVIVE_COST;persist();
   doRevive();
 };
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
@@ -973,7 +976,7 @@ $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled
 $('adCoins').onclick=()=>{
   const wait=Math.ceil((adLast+60000-performance.now())/1000);
   if(wait>0){$('adCoins').textContent='📺 Next ad in '+wait+'s';return}
-  playAd(()=>{adLast=performance.now();save.coins+=20;persist();renderShop()});
+  playAd(()=>{adLast=performance.now();save.coins+=AD_COINS;persist();renderShop()});
 };
 document.querySelector('.packs').addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)return;save.coins+=+b.dataset.c;persist();renderShop()});
 let shopFrom='start';
@@ -981,11 +984,11 @@ function openShop(from){shopFrom=from;renderShop();$(from).hidden=true;$('shop')
 $('shop1').onclick=()=>openShop('start');
 $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
-$('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<50;$(shopFrom).hidden=false};
+$('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
 function icon(r){return '<svg width="44" height="44" viewBox="0 0 44 44"><line x1="36" y1="42" x2="22" y2="14" stroke="'+r.handle+'" stroke-width="5" stroke-linecap="round"/><rect x="6" y="9" width="32" height="6" rx="3" fill="'+r.head+'"/>'+Array.from({length:r.id==='fork'?4:7},(_,i)=>{const n=r.id==='fork'?4:7,x=8+28*(i+.5)/n;return '<line x1="'+x+'" y1="14" x2="'+x+'" y2="22" stroke="'+r.head+'" stroke-width="2.5"/>'}).join('')+'</svg>'}
 function renderShop(){
   $('sCoins').textContent=save.coins;
-  const w=Math.ceil((adLast+60000-performance.now())/1000);$('adCoins').innerHTML=w>0?'📺 Next ad in '+w+'s':'📺 Watch ad · +20 <i class="coin"></i>';
+  const w=Math.ceil((adLast+60000-performance.now())/1000);$('adCoins').innerHTML=w>0?'📺 Next ad in '+w+'s':'📺 Watch ad · +'+AD_COINS+' <i class="coin"></i>';
   $('list').innerHTML=RAKES.map(r=>{
     const own=save.owned.includes(r.id),on=save.equip===r.id;
     const label=on?'Equipped':own?'Equip':r.cost+' <i class="coin"></i>';
