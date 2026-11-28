@@ -71,6 +71,9 @@ details.how summary{font-weight:800;cursor:pointer}
 .coin::after{content:'';position:absolute;inset:32%;border-radius:50%;box-shadow:inset 0 0 0 .07em #c48a10}
 .note{font-size:13px;opacity:.75;margin-top:12px}
 [hidden]{display:none!important}
+.menuBtn{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);right:max(12px,env(safe-area-inset-right));min-width:48px;min-height:44px;padding:0 14px;border:3px solid var(--ink);border-radius:999px;background:var(--straw);color:var(--ink);font:18px 'Lilita One',sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+.menuBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.menuBtn:focus-visible{outline:3px solid #2b7bd6;outline-offset:3px}
 .lvt{position:absolute;left:0;right:0;top:22%;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:2;transition:opacity .5s}.lvt.out{opacity:0}
 .lvtc{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:lvtIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .lvtc small{font:800 15px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--ink)}
@@ -92,6 +95,7 @@ details.how summary{font-weight:800;cursor:pointer}
   </div>
   <div class="prog"><i id="prog"></i></div>
   <div class="need"><span class="pill" id="need"></span></div>
+  <button class="menuBtn" id="menuBtn" aria-label="Open menu">☰ Menu</button>
   <div class="streak" id="streak"></div>
   <div class="hint" id="hint">Swipe ↓ (or tap) to rake · swipe ← → to change rows</div>
 
@@ -111,6 +115,17 @@ details.how summary{font-weight:800;cursor:pointer}
       <div id="fields"></div>
       <button class="btn alt" id="shop1">Rake shop</button>
       <div class="note" id="best"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="pause" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <p id="pWhere"></p>
+      <button class="btn" id="resume">Resume</button>
+      <button class="btn alt" id="restart">Restart round</button>
+      <button class="btn alt" id="pickLevel">Choose level</button>
+      <div class="note">Leaving the round keeps the coins you've earned so far.</div>
     </div>
   </div>
 
@@ -609,7 +624,17 @@ function loop(ts){
 // ---------- flow ----------
 let hintShown=true;
 function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style.opacity=0,1500)}}
-const hideAll=()=>{for(const id of['start','over','win','shop','lvt'])$(id).hidden=true};
+const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause'])$(id).hidden=true};
+// in-game menu: pause, then resume, restart, or jump to any unlocked level
+function openMenu(){
+  if(!running)return;running=false;
+  $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round+': '+CUR.name;
+  $('pause').hidden=false;$('resume').focus();
+}
+$('menuBtn').onclick=e=>{e.currentTarget.blur();openMenu()};
+$('resume').onclick=()=>{$('pause').hidden=true;last=0;running=true};
+$('restart').onclick=()=>{bank();begin(fieldIx)};
+$('pickLevel').onclick=()=>{bank();showFields()};
 function begin(ix,quiet){if(ix!=null)fieldIx=ix;CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
 function gameOver(gate){
@@ -713,6 +738,7 @@ cv.addEventListener('pointerup',e=>{
 });
 cv.addEventListener('pointercancel',()=>act=false);
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(running)openMenu();else if(!$('pause').hidden)$('resume').click();return}
   if(!running){if(e.key==='Enter'&&!$('start').hidden&&$('shop').hidden){e.preventDefault();begin(save.cleared)}return}
   if(e.key==='ArrowDown'||e.key===' '||e.key==='s'){e.preventDefault();stroke()}
   else if(e.key==='ArrowLeft'||e.key==='a')steer(-1);

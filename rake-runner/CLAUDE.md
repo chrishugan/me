@@ -52,6 +52,9 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - After 10 levels themes repeat with a roman numeral (Sunny Farm II…) and a small twist: darker dusk sky, thicker fog, or rain added.
 - Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
 
+## In-game menu
+- A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far.
+
 ## Rake shop (coins)
 | Rake | Cost | Perk |
 |---|---|---|
