@@ -109,13 +109,11 @@ details.how summary{font-weight:800;cursor:pointer}
   <div class="ov" id="start">
     <div class="card">
       <h1>Rake Runner</h1>
-      <p>Every stroke of the rake pulls you down the field. Stop raking, stop moving.</p>
+      <p>Every stroke of the rake pulls you forward. Stop raking, stop moving.</p>
       <button class="btn alt" id="shop1">Rake shop</button>
       <button class="btn" id="continueBtn">▶ Continue</button>
       <div id="fields"></div>
       <div class="note" id="best"></div>
-      <button class="btn alt" id="unlockAll" style="font-size:16px;min-height:44px">🔓 Test mode: unlock all levels</button>
-      <button class="btn alt" id="resetAll" style="font-size:16px;min-height:44px">↺ Test mode: start over as a new player</button>
     </div>
   </div>
 
@@ -193,11 +191,9 @@ details.how summary{font-weight:800;cursor:pointer}
           <button class="pk" data-c="1500">1,500 <i class="coin"></i><small>$8.99</small></button>
           <button class="pk" data-c="4000">4,000 <i class="coin"></i><small>$18.99</small></button>
         </div>
-        <div class="note">Demo: coin packs are free here. In the App Store version they open Apple's purchase sheet.</div>
       </div>
       <div id="list"></div>
       <button class="btn" id="close">Back</button>
-      <div class="note">Prototype: rakes cost in-game coins only. In the App Store version, premium rakes and coin packs would also be sold through Apple in-app purchase.</div>
     </div>
   </div>
 </div>
@@ -206,7 +202,7 @@ details.how summary{font-weight:800;cursor:pointer}
 {
 const RAKES=[
   {id:'rusty',unlock:1,name:'Rusty Rake',cost:0,reach:2.4,mult:1,power:1,head:'#8d7f74',handle:'#8a5a3a',desc:'Trusty starter.'},
-  {id:'steel',unlock:2,name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
+  {id:'steel',unlock:1,name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
   {id:'golden',unlock:3,name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',allCoins:true,desc:'1.25× all coins you earn: crops and clear bonuses.'},
   {id:'fork',unlock:5,name:'Pitchfork',cost:1000,reach:2.7,mult:1,power:1.2,head:'#5d6670',handle:'#4d2f1a',breaks:true,desc:'Smashes rocks (30% chance of a coin each).'},
   {id:'diamond',unlock:7,name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,wade:true,desc:'Goes straight through puddles. 50% chance each crop counts double. 1.5× coins.'}
@@ -287,6 +283,9 @@ function themeAt(L){
   return t;
 }
 const lvHard=L=>1+L*.0001;
+const IDLE_DRAIN=1; // stamina per second while standing still
+// levels 1 and 2 have fewer rocks and puddles (80% / 90%) and about twice as many golden carrots, so new players can learn
+const earlyEase=L=>L===0?.8:L===1?.9:1;
 // crops in a round: +13 per round within a level, and +1.5 per level (rounded) in every round
 const cropsFor=(L,rd)=>21+rd*13+Math.round(L*1.5);
 // most crops per metre a skilled human can collect (from a simulated player at about 6-10 taps per second)
@@ -296,23 +295,34 @@ function fieldAt(gi){
   const crops=cropsFor(L,rd);
   // rounds 1-5 get clearly harder; each new level only adds 0.01% (level 100 is 1% harder than level 1)
   // a field only gets longer than its normal length when it needs room for its crops (rows no closer than 1.3 m)
-  // rounds 3, 4 and 5 are a little shorter on the first levels (same crops, so they sit closer together), easing back to full length by level 20
-  const early=Math.max(0,1-L/19)*[0,0,.15,.15,.3][rd];
+  // rounds 2-5 are a little shorter on the first levels (same crops, so they sit closer together), easing back to full length by level 20
+  const early=Math.max(0,1-L/19)*[0,.12,.15,.15,.3][rd];
   const len=Math.max(Math.round((105+rd*50)*(1-early)*lvHard(L)),Math.ceil(crops*1.25*1.3+12));
   // the share you must collect drops as crops pile up, so the number needed never outpaces a human
   const needCount=Math.min(Math.ceil(crops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE));
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,len,
-    hz:(.22+rd*.06)*lvHard(Math.min(L,999)), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
+    hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
     drain:3.0+rd*.4, // stamina drain is the same on every level (it only changes by round)
     need:needCount/crops,needCount,
     reward:Math.round([20,30,45,65,100][rd]*(1+L*.15)),
     soil:[th.soil,th.soil,th.soil]});
 }
 let save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0};
-try{const s=JSON.parse(localStorage.getItem('rakeRunner')||'null');if(s&&s.owned)save=Object.assign(save,s)}catch(e){}
-const persist=()=>{try{localStorage.setItem('rakeRunner',JSON.stringify(save))}catch(e){}};
-// one-time (prototype): a save that used test mode's "unlock all levels" goes back to a fresh level-1 start, once
-if(save.cleared>=100000&&!save.wasReset){save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0,wasReset:true};try{localStorage.removeItem('rakeRunnerRun')}catch(e){}persist()}
+// ---- Platform layer ----------------------------------------------------------------------------
+// Everything that talks to the outside world goes through here. In this web prototype it uses the
+// browser; the App Store build replaces these four functions with native code (see CLAUDE.md):
+//   load/save        -> on-device storage with iCloud backup (e.g. NSUbiquitousKeyValueStore / CloudKit)
+//   showRewardedAd   -> a real rewarded-video ad SDK (e.g. AdMob or AppLovin); call onReward only when the ad was watched
+//   buyCoins         -> StoreKit in-app purchase; call onSuccess only after Apple confirms the purchase
+const Platform={
+  load(){try{return JSON.parse(localStorage.getItem('rakeRunner')||'null')}catch(e){return null}},
+  save(d){try{localStorage.setItem('rakeRunner',JSON.stringify(d))}catch(e){}},
+  showRewardedAd(onReward){const ov=document.getElementById('ad');ov.hidden=false;let t=5;document.getElementById('adT').textContent=t;
+    const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onReward()}},1000)},
+  buyCoins(productId,coins,onSuccess){onSuccess()} // prototype: no payment
+};
+{const s=Platform.load();if(s&&s.owned)save=Object.assign(save,s)}
+const persist=()=>Platform.save(save);
 const rake=()=>RAKES.find(r=>r.id===save.equip)||RAKES[0];
 
 const $=id=>document.getElementById(id);
@@ -356,7 +366,7 @@ function spawn(){
     const hz=(f.hz+.06*x)*shape*(avgGap/3);
     const lanes=[-1,0,1];for(let a=2;a>0;a--){const j=(rng()*(a+1))|0;[lanes[a],lanes[j]]=[lanes[j],lanes[a]]}
     if(cropRow.has(i)){
-      const k=rng()<.06?'gold':f.kinds[(rng()*f.kinds.length)|0];
+      const k=rng()<(f.level<=2?.14:.06)?'gold':f.kinds[(rng()*f.kinds.length)|0];
       st.objs.push({w,lane:lanes[0],k,done:false});st.total++;
       if(rng()<hz)st.objs.push({w,lane:lanes[1],k:haz(),done:false});
       else if(k!=='gold'&&rng()<trapP*(.5+x)*(avgGap/3)*2)st.objs.push({w:w+Math.min(1.1,avgGap*.45),lane:lanes[0],k:'rock',done:false});
@@ -435,7 +445,8 @@ function update(dt){
   st.dist+=st.v*dt;
   st.camX+=(st.lane-st.camX)*Math.min(1,dt*12);
   // stamina only drains while you are moving; standing still (not raking) keeps it where it is
-  if(st.v>0.5)st.stam-=FD().drain*dt*Math.min(1,st.v/8); // full drain from 8 m/s (was 6) to match the gentler stroke push
+  // moving drains stamina (full drain from 8 m/s); standing still drains slowly (1 per second), so stopping to plan isn't free
+  st.stam-=st.v>0.5?FD().drain*dt*Math.max(1/3,Math.min(1,st.v/8)):IDLE_DRAIN*dt;
   if(st.anim>=0){st.anim+=dt/.3;if(st.anim>=1)st.anim=-1}
   spawn();
   for(const o of st.objs){
@@ -452,7 +463,7 @@ function update(dt){
           else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#7fe7f0');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
           else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
         }else if(z<=b0)o.done=true;
-      } else if(z<0){o.done=true;st.streak=0} // any crop you let pass, in any row, breaks the Perfect streak
+      } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0} // a crop you let pass in your own row breaks the Perfect streak
     }
     if(o.fly){o.fly.t+=dt;o.fly.vy+=1400*dt;o.fly.y+=o.fly.vy*dt}
   }
@@ -749,8 +760,10 @@ function drawRake(){
   const R=rake();let k=st.anim<0?0:st.anim,off;
   if(k<.25)off=-k/.25*.06;else if(k<.55)off=-.06+(k-.25)/.3*.2;else off=.14*(1-(k-.55)/.45);
   const bob=st.anim<0?Math.sin(performance.now()/300)*.006:0;
-  const hY=H*(.72+off+bob),hx=W/2,hw=W*.44*(1+off*.8),depth=H*.02*(1+off);
-  const tl=H*.055;
+  // the rake's teeth reach the far edge of its Perfect band, so it looks like it rakes where it really rakes (and the crop stays visible)
+  // (the scene is drawn scaled 1.08 from the bottom edge, so convert the band's ground position to screen space)
+  const tl=H*.055,[pz0,pz1]=perfectZone(R),bandY=H+(py(pz1+.15)-H)*1.08;
+  const hY=bandY-tl+H*(off+bob),hx=W/2,hw=W*.44*(1+off*.8),depth=H*.02*(1+off);
   // ground shadow of the rake head
   ctx.fillStyle='rgba(0,0,0,'+(.18+off)+')';ctx.beginPath();ctx.ellipse(hx+W*.03,hY+tl+H*.03-off*H*.2,hw*.55,H*.02,0,0,7);ctx.fill();
   // handle (cylinder shading)
@@ -854,13 +867,13 @@ $('restart').onclick=()=>{bank();begin(fieldIx)};
 $('pickLevel').onclick=()=>{bank();saveRun();showFields()};
 function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;save.at=fieldIx;persist();CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
-const REVIVE_COST=75,REVIVE_CHANCE=.5,AD_COINS=10;
+const REVIVE_COST=75,REVIVE_CHANCE=1,AD_COINS=10; // a revive (ad or 75 coins) is offered once per round
 function gameOver(gate){clearRun();
   running=false;const earned=bank();
   $('oTitle').textContent=gate?'Not enough crops!':'Out of stamina!';
   $('oDist').textContent=Math.floor(st.dist);$('oCoins').textContent=earned;$('oCrops').textContent=st.crops;
-  $('oLeft').textContent=gate?('You reached the gate with '+st.crops+' crops, but Round '+FD().round+' needs '+needed()+' ('+Math.round(FD().need*100)+'%).'):(Math.ceil(st.len-st.dist)+' m to the finish gate.');
-  // the chance to keep going (ad or 75 coins) only shows up some of the time: about half of stamina run-outs, once per run
+  $('oLeft').textContent=gate?('You reached the gate with '+st.crops+' crops, but Round '+FD().round+' needs '+needed()+'.'):(Math.ceil(st.len-st.dist)+' m to the finish gate.');
+  // the chance to keep going (ad or 75 coins), once per round
   const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
   $('revive').hidden=!offer;$('adRevive').hidden=!offer;
   $('revive').disabled=save.coins<REVIVE_COST;
@@ -923,8 +936,6 @@ function roundThumb(gi){
   if(t.tint){g.fillStyle=t.tint;g.fillRect(0,0,N,N)}
   return thumbCache[L]=c.toDataURL('image/png');
 }
-// test mode: open every level (up to level 100,000) so the endless levels can be previewed
-const UNLOCK_ALL=100000*5-1;
 function jumpTo(){const v=parseInt($('jumpLv').value,10);if(!v)return;viewLevel=Math.max(0,Math.min(Math.floor(save.cleared/5),v-1));renderFields()}
 function savedRun(){try{const r=JSON.parse(localStorage.getItem('rakeRunnerRun')||'null');return r&&r.st&&r.fieldIx!=null?r:null}catch(e){return null}}
 function resumeSaved(r){if(restoreRun(r)){$('resume').click()}}
@@ -938,12 +949,11 @@ function renderFields(){
   let h='<div class="lv"><button class="lvb" data-d="-1" '+(viewLevel<=0?'disabled':'')+' aria-label="Previous level">◀</button><div><b>Level '+(viewLevel+1)+'</b><small>'+th.name+'</small></div><button class="lvb" data-d="1" '+(viewLevel>=maxL?'disabled':'')+' aria-label="Next level">▶</button></div>';
   for(let i=0;i<5;i++){
     const gi=viewLevel*5+i,f=fieldAt(gi),lock=gi>save.cleared,done=gi<save.cleared;
-    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><img src="'+roundThumb(gi)+'" alt=""><span><b>Round '+(i+1)+'</b><small>'+(run&&run.fieldIx===gi?'<span class="prog-in"><i style="width:'+Math.min(100,100*run.st.dist/run.st.len)+'%"></i></span>'+Math.floor(run.st.dist)+' / '+run.st.len+' m · '+run.st.crops+(run.st.crops===1?' crop':' crops'):f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag)+'</small></span><em>'+(lock?'🔒':run&&run.fieldIx===gi?'Resume ▶':done?'✓ Cleared':'Play ▶')+'</em></button>';
+    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><img src="'+roundThumb(gi)+'" alt=""><span><b>Round '+(i+1)+'</b><small>'+(run&&run.fieldIx===gi?'<span class="prog-in"><i style="width:'+Math.min(100,100*run.st.dist/run.st.len)+'%"></i></span>'+Math.floor(run.st.dist)+' / '+run.st.len+' m · '+run.st.crops+(run.st.crops===1?' crop':' crops'):f.len+' m · collect '+f.needCount+' crops · '+f.tag)+'</small></span><em>'+(lock?'🔒':run&&run.fieldIx===gi?'Resume ▶':done?'✓ Cleared':'Play ▶')+'</em></button>';
   }
   if(maxL>=9)h='<div class="jump"><label for="jumpLv">Go to level</label><input id="jumpLv" type="number" inputmode="numeric" min="1" max="'+(maxL+1)+'" placeholder="1–'+(maxL+1)+'"><button id="jumpGo">Go</button></div>'+h;
   $('fields').innerHTML=h;
   {const c=continueAt(),started=save.cleared>0||save.at!=null;$('continueBtn').textContent=(started?'▶ Continue · ':'▶ Play · ')+'Level '+(Math.floor(c/5)+1)+' · Round '+(c%5+1)+(run&&run.fieldIx===c?' · '+Math.floor(run.st.dist)+' m':'');}
-  $('unlockAll').hidden=save.cleared>=UNLOCK_ALL;
   $('best').innerHTML='Bank: '+save.coins+' <i class="coin"></i> · Rounds cleared: '+save.cleared;
 }
 function showFields(){hideAll();viewLevel=Math.floor(fieldIx/5);renderFields();$('start').hidden=false}
@@ -967,10 +977,7 @@ $('revive').onclick=()=>{
 };
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
 let adLast=-1e9;
-function playAd(cb){
-  const ov=$('ad');ov.hidden=false;let t=5;$('adT').textContent=t;
-  const iv=setInterval(()=>{t--;$('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;cb()}},1000);
-}
+const playAd=cb=>Platform.showRewardedAd(cb);
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
 $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'})};
 $('adCoins').onclick=()=>{
@@ -978,7 +985,7 @@ $('adCoins').onclick=()=>{
   if(wait>0){$('adCoins').textContent='📺 Next ad in '+wait+'s';return}
   playAd(()=>{adLast=performance.now();save.coins+=AD_COINS;persist();renderShop()});
 };
-document.querySelector('.packs').addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)return;save.coins+=+b.dataset.c;persist();renderShop()});
+document.querySelector('.packs').addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)return;const c=+b.dataset.c;Platform.buyCoins('coins_'+c,c,()=>{save.coins+=c;persist();renderShop()})});
 let shopFrom='start';
 function openShop(from){shopFrom=from;renderShop();$(from).hidden=true;$('shop').hidden=false}
 $('shop1').onclick=()=>openShop('start');
@@ -1022,10 +1029,6 @@ window.addEventListener('keydown',e=>{
 });
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 
-// test mode: wipe progress (asks once more in the button itself before doing it)
-$('resetAll').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to erase all progress';setTimeout(()=>{delete b.dataset.sure;b.textContent='↺ Test mode: start over as a new player'},3000);return}
-  try{localStorage.removeItem('rakeRunner');localStorage.removeItem('rakeRunnerRun')}catch(err){}save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0};persist();fieldIx=0;viewLevel=0;delete b.dataset.sure;b.textContent='↺ Test mode: start over as a new player';renderFields()};
-$('unlockAll').onclick=()=>{save.cleared=Math.max(save.cleared,UNLOCK_ALL);persist();renderFields()};
 fieldIx=continueAt();viewLevel=Math.floor(fieldIx/5);renderFields();spawn();
 // boot: restore a paused round if there is one (from a live app update, or from this browser's saved copy)
 // A fresh start of the app (it was fully closed) drops the unfinished round: the player starts that same round

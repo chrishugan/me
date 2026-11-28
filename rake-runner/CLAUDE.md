@@ -7,7 +7,7 @@ A first-person mobile farming runner game, intended for the iOS App Store.
 Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-poly cartoon 3D), keeping the gameplay rules and numbers below unless the owner asks to change them.
 
 ## Core gameplay
-- First-person view: the player holds a rake (only the rake is drawn, no hands or gloves). Each rake stroke pulls the player forward. Stop raking, stop moving.
+- First-person view: the player holds a rake (only the rake is drawn, no hands or gloves). The rake's teeth are drawn reaching the far edge of its Perfect band, so where it looks like it rakes is where it really rakes. Each rake stroke pulls the player forward. Stop raking, stop moving.
 - **Swipe down or tap** = rake stroke. **Swipe left/right** = switch between 3 rows. Keyboard in prototype: ↓/space, ←/→.
 - Stroke impulse: `v = min(17, v + 2.7 * rake.power)` (was 3.6; each stroke moves you about 2 m instead of 2.7 m); speed decays by `v -= v * 1.35 * dt`.
 - Camera bobs with speed. No camera tilt when switching rows.
@@ -16,7 +16,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - When raking, crops in reach are preferred over rocks.
 
 ## Crops, coins, stamina
-- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). If you stop raking, stamina stays where it is. Each stroke costs 1.6 stamina; a miss (a stroke that rakes nothing: no crop or rock in reach) costs 2.5.
+- Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). Standing still drains 1 stamina per second (so stopping to plan isn't free); moving never drains less than a third of the full rate. Each stroke costs 1.6 stamina; a miss (a stroke that rakes nothing: no crop or rock in reach) costs 2.5.
 - Crops: carrot, potato, pumpkin and corn (a tall stalk with a yellow cob). Corn appears in every round's mix (about 1 in 4 crops); adding it does not change how many crops a round has.
 - Crops restore stamina: carrot, potato, pumpkin and corn +5 each, golden carrot +15 (+1 extra on a Perfect).
 - Golden carrot also gives a small speed boost (+4 speed, cap 18).
@@ -24,7 +24,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - Center (Perfect) hit: 95% chance of a coin (5% chance of none); when it pays, 30% chance of 2 instead of 1.
   - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
   - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects. Fractions pay out as a chance of one extra coin (1.25× on 1 coin = 25% chance of 2), so multipliers average out exactly.
-  - The Perfect streak resets on any non-Perfect rake, a rock hit, or any crop that passes you unraked, in any row.
+  - The Perfect streak resets on any non-Perfect rake, a rock hit, or a crop that passes you unraked in your own row.
 - Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
 
 ## Hazards
@@ -35,6 +35,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Levels (endless)
 - Infinite levels. Each level = one farm theme with **5 rounds**, easy → hard.
+- The level picker shows each round as "105 m · collect 16 crops · Easy" (the exact number of crops needed, not a percentage).
 - Round goals (crops collected / crops in field), same every level. Rounds are shown only as "Round 1" … "Round 5"; the names below are internal (they pick the crop mix) and are never shown:
   1. Carrot Patch — 75% — Easy
   2. Potato Hills — 70% — Easy
@@ -44,7 +45,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - After clearing round 5, the **Next level** button starts round 1 of the next level right away and shows text over the field for 3 s (then fades): "Now entering", "Level N", the farm name (e.g. Autumn Orchard) and "Round 1". No separate screen.
 - A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
 - Difficulty: rounds 1→5 get clearly harder; each new level adds only 0.01% on top (multiplier h = 1 + L × 0.0001, so level 100 is 1% harder than level 1). Scaling (L = level index from 0, rd = round index 0–4):
-  - length = round((105 + rd*50) × (1 − early) × h) meters, where early = max(0, 1 − L/19) × [0, 0, 0.15, 0.15, 0.30][rd]: rounds 3, 4 and 5 are 15% / 15% / 30% shorter at level 1 (174 / 217 / 214 m instead of 205 / 255 / 305 m) and ease back to full length by level 20, so the long late rounds aren't stamina traps for new players (same crop count, so crops sit closer together)
+  - length = round((105 + rd*50) × (1 − early) × h) meters, where early = max(0, 1 − L/19) × [0, 0.12, 0.15, 0.15, 0.30][rd]: rounds 2, 3, 4 and 5 are 12% / 15% / 15% / 30% shorter at level 1 (174 / 217 / 214 m instead of 205 / 255 / 305 m) and ease back to full length by level 20, so the long late rounds aren't stamina traps for new players (same crop count, so crops sit closer together)
   - hazard rate = (0.22 + rd*0.06) × h', rising +0.06 across a round, where h' = h capped at level 1000 (at most 1.0999, i.e. +10%). Field length keeps using the uncapped h.
   - crops in the field = 21 + rd*13 + round(L × 1.5): 21 / 34 / 47 / 60 / 73 at level 1, then about +1.5 crops in every round for each level (level 2: 23 / 36 / 49 / 62 / 75; level 10: 35 / 48 / 61 / 74 / 87; level 100: 170 / 183 / 196 / 209 / 222). Rows are about 3 m apart and move closer (down to 1.3 m) when a field needs more crops; past that the field gets just long enough to fit them (length = max(normal length, ceil(crops × 1.25 × 1.3 + 12))), so the +1 per level never stops.
   - crops needed = min(ceil(crops × share), ceil(length × 0.3)), share = 75 / 70 / 65 / 60 / 55% for rounds 1–5. The 0.3 crops-per-metre cap ("human pace") kicks in at high levels, so the share you must collect slowly drops (about 52% at level 100, 49% at level 1000) and the number needed stays humanly reachable while still rising every round and every level. The level picker and game-over text show the real share.
@@ -54,6 +55,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - Checked with a simulated player limited to 6–10 taps/swipes per second: every round passes at levels 50, 100, 200, 500 and 1000 (level 1 round 5 is the hardest for slow players because its crops, and so stamina refills, are far apart)
   - stamina drain/sec = 3.0 + rd*0.4 (3.0 / 3.4 / 3.8 / 4.2 / 4.6 for rounds 1–5), the same on every level. All stamina numbers (drain, 1.6 per stroke, 2.5 per miss, +5 per crop, +15 golden carrot, +1 on a Perfect) never change with level, even at level 200,000.
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20% (rewards still grow 15% per level; this is not difficulty)
+  - levels 1 and 2 are gentler for new players: 80% / 90% of the normal rock/puddle chance and golden carrots about 14% of crops instead of 6%
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
 - 10 worlds cycle in this order (farms first, then wilder places; bright and dark alternate). Every world keeps the same road, rows, crops, hazards, fence line and rake; only scenery changes:
   1. Sunny Fields: green hills, round trees, hay bales
@@ -84,11 +86,6 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 ## Level picker
 - Shows ◀ Level N · world name ▶, then the 5 rounds. Each round has a small 16×16 pixel-art badge for the level: the level's sky and ground colours (including repeat-effect colours), a pixel icon for the world (sun, autumn tree, rain cloud, palm tree, crescent moon, lollipop, snowy mountain, jack-o'-lantern, alien, volcano), and tiny pixel hints of effects (stars, rain, snow, aurora, rainbow, meteors, sprinkles, fog). No road/runway in the badge.
 
-## Test mode (prototype only, remove before release)
-- The start screen has a "🔓 Test mode: unlock all levels" button. It marks levels 1–100,000 as cleared so the endless levels can be previewed. It hides once used.
-- A "↺ Test mode: start over as a new player" button (tap twice) erases all progress: back to level 1, 0 coins, only the Rusty Rake.
-- When 10+ levels are open, the level picker shows a "Go to level" box to jump straight to any open level.
-
 ## In-game menu
 - A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far. The game also auto-pauses when the player leaves the app or switches tabs. A paused round is saved, so after a reload the player is back on the pause menu and Resume continues from the same spot (same distance, crops, stamina and coins).
 
@@ -96,19 +93,25 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Rake | Cost | Unlocks at | Perk |
 |---|---|---|---|
 | Rusty Rake | free | start | starter, reach 2.4 |
-| Steel Rake | 150 | Level 2 | reach 2.9, stronger pull |
+| Steel Rake | 150 | Level 1 (start) | reach 2.9, stronger pull |
 | Golden Rake | 450 | Level 3 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
 | Pitchfork | 1,000 | Level 5 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | Level 7 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from Level 2, Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show their price in red on the button (can't be bought yet) with "Unlocks at Level N" underneath the description. Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
+Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from the start (Level 1), Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show their price in red on the button (can't be bought yet) with "Unlocks at Level N" underneath the description. Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
 
 ## Monetization
-- Revive: when you run out of stamina, about half the time you're offered a chance to keep going: watch an ad, or spend 75 coins (one revive per run). Otherwise only Retry is shown. No revive when failing at the gate.
+- Revive: when you run out of stamina you're always offered one chance to keep going per round: watch an ad, or spend 75 coins. No revive when failing at the gate.
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
-- In the prototype, ads are a 5-second countdown and packs are free; replace with a real ad SDK (e.g. AdMob/AppLovin rewarded ads) and StoreKit.
+- All outside-world calls go through one `Platform` object in `index.html` (load, save, showRewardedAd, buyCoins). In the web prototype ads are a 5-second countdown and packs are free.
+
+## Shipping checklist (App Store build)
+- Replace `Platform.load/save` with on-device storage plus iCloud backup (e.g. NSUbiquitousKeyValueStore or CloudKit), so progress survives reinstalls and moves between devices.
+- Replace `Platform.showRewardedAd` with a real rewarded-video SDK (AdMob, AppLovin, …); only call the reward after the ad was actually watched. Add an App Tracking Transparency prompt if the SDK tracks.
+- Replace `Platform.buyCoins` with StoreKit consumable products (coins_100 $0.99, coins_700 $4.99, coins_1500 $8.99, coins_4000 $18.99); only add coins after Apple confirms the purchase, and restore nothing (consumables).
+- The test-mode buttons and the demo notes are already removed from the prototype.
 
 ## Save data
 Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + round), pending 2× bonus flag, and `at` (the round to continue from). Prototype uses localStorage key `rakeRunner`; an in-progress round is kept under `rakeRunnerRun`.
