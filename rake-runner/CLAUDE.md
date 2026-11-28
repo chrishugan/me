@@ -29,7 +29,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Hazards
 - **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: a hazard only affects you when it passes through the centre (Perfect) band of your row while you are in that row (camera within 0.4 of it). The check covers the distance moved each frame, so running fast can't skip the band. Once a hazard is past the band it is harmless, so swiping away before it reaches the band, being in the next row, or swiping into its row after it has passed never triggers it. Rock = trip (−15 stamina, stop). Puddle = speed × 0.35 with a burst of water droplets.
+- **Rocks/puddles when passing**: a hazard only affects you when it passes through the centre (Perfect) band of your row while you are in that row (camera within 0.4 of it). The check covers the distance moved each frame, so running fast can't skip the band. Once a hazard is past the band it is harmless, so swiping away before it reaches the band, being in the next row, or swiping into its row after it has passed never triggers it. Rock = trip (−15 stamina, stop), except with the Pitchfork, which smashes it (30% chance of a coin) and keeps going. Puddle = speed × 0.35 with a burst of water droplets.
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
@@ -95,7 +95,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Rusty Rake | free | start | starter, reach 2.4 |
 | Steel Rake | 150 | Level 1 (start) | reach 2.9, stronger pull |
 | Golden Rake | 450 | Level 3 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
-| Pitchfork | 1,000 | Level 5 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
+| Pitchfork | 1,000 | Level 5 | smashes rocks you rake and rocks you run over (no trip, keeps your speed); 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | Level 7 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
 Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from the start (Level 1), Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show their price in red on the button (can't be bought yet) with "Unlocks at Level N" underneath the description. Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
