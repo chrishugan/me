@@ -21,7 +21,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Crops restore stamina: carrot, potato, pumpkin and corn +5 each, golden carrot +15 (+1 extra on a Perfect).
 - Golden carrot also gives a small speed boost (+4 speed, cap 18).
 - Coins per crop:
-  - Center (Perfect) hit: 95% chance of a coin (5% chance of none); when it pays, 30% chance of 2 instead of 1.
+  - Center (Perfect) hit: 35% chance of a coin; when it pays, 20% chance of 2 instead of 1 (overall: 65% nothing, 28% one coin, 7% two coins).
   - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
   - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects. Fractions pay out as a chance of one extra coin (1.25× on 1 coin = 25% chance of 2), so multipliers average out exactly.
   - The Perfect streak resets on any non-Perfect rake, a rock hit, or a crop that passes you unraked in your own row.
