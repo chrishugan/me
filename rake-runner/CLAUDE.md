@@ -89,15 +89,15 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far. The game also auto-pauses when the player leaves the app or switches tabs. A paused round is saved, so after a reload the player is back on the pause menu and Resume continues from the same spot (same distance, crops, stamina and coins).
 
 ## Rake shop (coins)
-| Rake | Cost | Perk |
-|---|---|---|
-| Rusty Rake | free | starter, reach 2.4 |
-| Steel Rake | 150 | reach 2.9, stronger pull |
-| Golden Rake | 450 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
-| Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
-| Diamond Rake | 4,000 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
+| Rake | Cost | Unlocks at | Perk |
+|---|---|---|---|
+| Rusty Rake | free | start | starter, reach 2.4 |
+| Steel Rake | 150 | Level 2 | reach 2.9, stronger pull |
+| Golden Rake | 450 | Level 3 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
+| Pitchfork | 1,000 | Level 5 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
+| Diamond Rake | 4,000 | Level 7 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Rakes are not level-locked; only coin price gates them. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
+Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from Level 2, Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show a grey "🔒 Level N" button and "Unlocks at Level N · price". Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
 
 ## Monetization
 - Revive: when you run out of stamina, about half the time you're offered a chance to keep going: watch an ad, or spend 75 coins (one revive per run). Otherwise only Retry is shown. No revive when failing at the gate.

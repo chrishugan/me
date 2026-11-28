@@ -52,6 +52,8 @@ p{margin:6px 0 14px}
 .rk button{flex:none;min-width:84px;min-height:44px;border:3px solid var(--ink);border-radius:12px;background:var(--straw);font:16px 'Lilita One',sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 .rk button.on{background:#7ed957}
 .rk button:disabled{opacity:.45}
+.rk button.lock{opacity:1;background:#e6dcc4;color:#6b5a48;border-color:#6b5a48;box-shadow:0 3px 0 #6b5a48;cursor:not-allowed;font-size:14px;line-height:1.1}
+.rk small.unl{display:block;color:#8a1a12;font-weight:800;margin-top:2px}
 .rk button.poor{opacity:1;background:#fbe3dc;color:#c8231a;border-color:#8a1a12;box-shadow:0 3px 0 #8a1a12;cursor:not-allowed}
 .rk button.poor .coin{filter:saturate(.6)}
 .lv{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.lv div{flex:1;text-align:center}.lv b{display:block;font:24px/1.1 'Lilita One',sans-serif;color:var(--barn)}.lv small{font-weight:800}
@@ -211,11 +213,11 @@ details.how summary{font-weight:800;cursor:pointer}
 <script>
 {
 const RAKES=[
-  {id:'rusty',name:'Rusty Rake',cost:0,reach:2.4,mult:1,power:1,head:'#8d7f74',handle:'#8a5a3a',desc:'Trusty starter.'},
-  {id:'steel',name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
-  {id:'golden',name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',allCoins:true,desc:'1.25× all coins you earn: crops and clear bonuses.'},
-  {id:'fork',name:'Pitchfork',cost:1000,reach:2.7,mult:1,power:1.2,head:'#5d6670',handle:'#4d2f1a',breaks:true,desc:'Smashes rocks (30% chance of a coin each).'},
-  {id:'diamond',name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,wade:true,desc:'Goes straight through puddles. 50% chance each crop counts double. 1.5× coins.'}
+  {id:'rusty',unlock:1,name:'Rusty Rake',cost:0,reach:2.4,mult:1,power:1,head:'#8d7f74',handle:'#8a5a3a',desc:'Trusty starter.'},
+  {id:'steel',unlock:2,name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
+  {id:'golden',unlock:3,name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',allCoins:true,desc:'1.25× all coins you earn: crops and clear bonuses.'},
+  {id:'fork',unlock:5,name:'Pitchfork',cost:1000,reach:2.7,mult:1,power:1.2,head:'#5d6670',handle:'#4d2f1a',breaks:true,desc:'Smashes rocks (30% chance of a coin each).'},
+  {id:'diamond',unlock:7,name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,wade:true,desc:'Goes straight through puddles. 50% chance each crop counts double. 1.5× coins.'}
 ];
 // 10 worlds: farms first, then wilder places; bright and dark alternate so gloomy ones never come back to back
 const THEMES=[
@@ -990,18 +992,20 @@ $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
 $('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
 function icon(r){return '<svg width="44" height="44" viewBox="0 0 44 44"><line x1="36" y1="42" x2="22" y2="14" stroke="'+r.handle+'" stroke-width="5" stroke-linecap="round"/><rect x="6" y="9" width="32" height="6" rx="3" fill="'+r.head+'"/>'+Array.from({length:r.id==='fork'?4:7},(_,i)=>{const n=r.id==='fork'?4:7,x=8+28*(i+.5)/n;return '<line x1="'+x+'" y1="14" x2="'+x+'" y2="22" stroke="'+r.head+'" stroke-width="2.5"/>'}).join('')+'</svg>'}
+// highest level the player has reached (level 1 at the start; clearing round 5 of a level opens the next)
+const levelReached=()=>Math.floor(save.cleared/5)+1;
 function renderShop(){
   $('sCoins').textContent=save.coins;
   const w=Math.ceil((adLast+60000-performance.now())/1000);$('adCoins').innerHTML=w>0?'📺 Next ad in '+w+'s':'📺 Watch ad · +'+AD_COINS+' <i class="coin"></i>';
   $('list').innerHTML=RAKES.map(r=>{
-    const own=save.owned.includes(r.id),on=save.equip===r.id;
-    const label=on?'Equipped':own?'Equip':r.cost+' <i class="coin"></i>';
-    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small></div><button data-id="'+r.id+'" class="'+(on?'on':(!own&&save.coins<r.cost?'poor':''))+'" '+(!own&&save.coins<r.cost?'disabled aria-label="'+r.cost+' coins, not enough coins yet"':'')+'>'+label+'</button></div>';
+    const own=save.owned.includes(r.id),on=save.equip===r.id,locked=!own&&levelReached()<r.unlock;
+    const label=on?'Equipped':own?'Equip':locked?'🔒 Level '+r.unlock:r.cost+' <i class="coin"></i>';
+    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small>'+(locked?'<small class="unl">Unlocks at Level '+r.unlock+' · '+r.cost+' coins</small>':'')+'</div><button data-id="'+r.id+'" class="'+(on?'on':locked?'lock':(!own&&save.coins<r.cost?'poor':''))+'" '+(locked?'disabled aria-label="Unlocks at level '+r.unlock+'"':!own&&save.coins<r.cost?'disabled aria-label="'+r.cost+' coins, not enough coins yet"':'')+'>'+label+'</button></div>';
   }).join('');
 }
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const r=RAKES.find(x=>x.id===b.dataset.id);if(!r)return;
-  if(!save.owned.includes(r.id)){if(save.coins<r.cost)return;save.coins-=r.cost;save.owned.push(r.id)}
+  if(!save.owned.includes(r.id)){if(levelReached()<r.unlock||save.coins<r.cost)return;save.coins-=r.cost;save.owned.push(r.id)}
   save.equip=r.id;persist();renderShop();
 });
 
