@@ -564,9 +564,6 @@ function drawRake(){
   const fg=ctx.createLinearGradient(0,hY-H*.012,0,hY+H*.014);fg.addColorStop(0,shade(R.head,.1));fg.addColorStop(1,shade(R.head,-.45));
   ctx.fillStyle=fg;ctx.beginPath();ctx.roundRect(hx-hw/2,hY-H*.012,hw,H*.026,4);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(hx-hw/2+6,hY-H*.01,hw-12,Math.max(1,H*.004));
-  // gloves with shading
-  const glove=(tt)=>{const x=ax+(hx-ax)*tt,y=ay+(hY-ay)*tt;const g=ctx.createRadialGradient(x-W*.02,y-W*.02,W*.005,x,y,W*.07);g.addColorStop(0,'#ffd98a');g.addColorStop(.6,'#e0a83f');g.addColorStop(1,'#8f5f18');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,W*.065,W*.048,-.5,0,7);ctx.fill();ctx.strokeStyle='rgba(120,75,15,.6)';ctx.lineWidth=2;for(const d of[-.4,0,.4]){ctx.beginPath();ctx.moveTo(x+d*W*.05-W*.01,y-W*.03);ctx.lineTo(x+d*W*.05+W*.012,y+W*.01);ctx.stroke()}};
-  glove(.25);glove(.55);
 }
 function draw(t){
   ctx.save();

@@ -7,7 +7,7 @@ A first-person mobile farming runner game, intended for the iOS App Store.
 Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-poly cartoon 3D), keeping the gameplay rules and numbers below unless the owner asks to change them.
 
 ## Core gameplay
-- First-person view: the player holds a rake. Each rake stroke pulls the player forward. Stop raking, stop moving.
+- First-person view: the player holds a rake (only the rake is drawn, no hands or gloves). Each rake stroke pulls the player forward. Stop raking, stop moving.
 - **Swipe down or tap** = rake stroke. **Swipe left/right** = switch between 3 rows. Keyboard in prototype: ↓/space, ←/→.
 - Stroke impulse: `v = min(17, v + 3.6 * rake.power)`; speed decays by `v -= v * 1.35 * dt`.
 - Camera bobs with speed. No camera tilt when switching rows.
