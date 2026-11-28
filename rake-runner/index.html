@@ -230,18 +230,8 @@ const ROUNDS=[
   {name:'Rocky Ridge',kinds:['potato','pumpkin','carrot'],tag:'Hard'},
   {name:'Final Field',kinds:['carrot','potato','pumpkin'],tag:'Expert'}
 ];
-const ROMAN=['','','II','III','IV','V','VI','VII','VIII','IX','X'];
-function themeAt(L){
-  const n=THEMES.length,base=THEMES[L%n],cyc=Math.floor(L/n);
-  const t=Object.assign({},base,{sky:base.sky.slice()});
-  if(cyc>0){
-    t.name=base.name+' '+(ROMAN[cyc+1]||('#'+(cyc+1)));
-    if(cyc%2===1&&!base.night){t.sky=[shade(base.sky[0],-.18),shade(base.sky[1],-.1)];t.hill=shade(base.hill,-.1);t.grass=shade(base.grass,-.08);t.dusk=true}
-    if(cyc%3===2)t.fog=Math.max(base.fog||1,1.6);
-    if(cyc%4===3&&!base.weather&&!base.night)t.weather='rain',t.puddles=1.4,t.sun=null;
-  }
-  return t;
-}
+// 10 level looks that repeat in order forever; the level number keeps counting up (Level 11 looks like Level 1, and so on)
+function themeAt(L){const base=THEMES[L%THEMES.length];return Object.assign({},base,{sky:base.sky.slice()})}
 function fieldAt(gi){
   const L=Math.floor(gi/5),rd=gi%5,th=themeAt(L),R=ROUNDS[rd];
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,
