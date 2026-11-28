@@ -228,11 +228,11 @@ const THEMES=[
 ];
 
 const ROUNDS=[
-  {name:'Carrot Patch',kinds:['carrot','carrot','potato'],tag:'Easy'},
-  {name:'Potato Hills',kinds:['potato','potato','carrot'],tag:'Easy'},
-  {name:'Pumpkin Patch',kinds:['pumpkin','pumpkin','carrot'],tag:'Medium'},
-  {name:'Rocky Ridge',kinds:['potato','pumpkin','carrot'],tag:'Hard'},
-  {name:'Final Field',kinds:['carrot','potato','pumpkin'],tag:'Expert'}
+  {name:'Carrot Patch',kinds:['carrot','carrot','potato','corn'],tag:'Easy'},
+  {name:'Potato Hills',kinds:['potato','potato','carrot','corn'],tag:'Easy'},
+  {name:'Pumpkin Patch',kinds:['pumpkin','pumpkin','carrot','corn'],tag:'Medium'},
+  {name:'Rocky Ridge',kinds:['potato','pumpkin','carrot','corn'],tag:'Hard'},
+  {name:'Final Field',kinds:['carrot','potato','pumpkin','corn'],tag:'Expert'}
 ];
 // 10 level looks that repeat in order forever (with a twist each time); the level number keeps counting up.
 // Repeats get a Roman numeral for how many times that look has come up: Level 11 = Sunny Fields II, Level 100 = Stormy Night X.
@@ -356,7 +356,7 @@ function spawn(){
 }
 const VAL={carrot:1,potato:1,pumpkin:2,gold:2};
 const needed=()=>Math.min(FD().needCount,Math.ceil(st.total*FD().need-1e-9));
-const FOOD={carrot:2,potato:2,pumpkin:2,gold:14};
+const FOOD={carrot:2,potato:2,pumpkin:2,corn:2,gold:14};
 
 // projection
 const hy=()=>H*.36;
@@ -565,6 +565,18 @@ function crop(k,x,y,s,t,seed){
       }
       ctx.fillStyle='#4c7a26';ctx.beginPath();ctx.moveTo(-u*.06,-u*.74);ctx.quadraticCurveTo(u*.02,-u*1.02,u*.16,-u*.98);ctx.lineTo(u*.07,-u*.72);ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(-u*.22,-u*.55,u*.1,u*.05,-.5,0,7);ctx.fill();
+    }else if(k==='corn'){
+      // corn: a tall stalk with long leaves and one yellow cob in its husk
+      mound(u,soil);ctx.save();ctx.scale(1.45,1.45);
+      ctx.strokeStyle='#3f8f3a';ctx.lineWidth=Math.max(1,u*.1);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(u*.02,-u*1.05);ctx.stroke();
+      for(const [a,yy,l] of [[-.9,-.25,.55],[.85,-.45,.5],[-.7,-.7,.42],[.6,-.9,.35]]){ctx.save();ctx.translate(0,yy*u);ctx.rotate(a);const g=ctx.createLinearGradient(0,0,0,-l*u);g.addColorStop(0,'#2b7a35');g.addColorStop(1,'#6fd06a');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-l*u*.5,u*.1,l*u*.5,0,0,7);ctx.fill();ctx.restore()}
+      ctx.save();ctx.translate(u*.12,-u*.55);ctx.rotate(.25);
+      const cg=ctx.createLinearGradient(-u*.12,0,u*.12,0);cg.addColorStop(0,'#d9a400');cg.addColorStop(.5,'#ffe36a');cg.addColorStop(1,'#c99000');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(0,0,u*.15,u*.32,0,0,7);ctx.fill();
+      ctx.fillStyle='rgba(160,110,0,.45)';for(let r=-2;r<=2;r++)for(const c of[-1,1]){ctx.beginPath();ctx.arc(c*u*.045,r*u*.1,u*.022,0,7);ctx.fill()}
+      ctx.fillStyle='#8fd16a';ctx.beginPath();ctx.moveTo(-u*.14,u*.28);ctx.quadraticCurveTo(-u*.2,-u*.05,-u*.04,-u*.2);ctx.quadraticCurveTo(-u*.08,u*.05,u*.02,u*.3);ctx.fill();
+      ctx.beginPath();ctx.moveTo(u*.14,u*.28);ctx.quadraticCurveTo(u*.2,-u*.02,u*.06,-u*.16);ctx.quadraticCurveTo(u*.08,u*.08,u*0,u*.3);ctx.fill();
+      ctx.strokeStyle='#c98a3a';ctx.lineWidth=Math.max(1,u*.02);ctx.beginPath();ctx.moveTo(0,-u*.3);ctx.quadraticCurveTo(u*.05,-u*.42,u*.12,-u*.45);ctx.stroke();
+      ctx.restore();ctx.restore();
     }else if(k==='potato'){
       leafy();mound(u,soil);
       const g=ctx.createRadialGradient(-u*.12,-u*.28,u*.04,0,-u*.16,u*.45);g.addColorStop(0,'#ecc896');g.addColorStop(.6,'#b98a55');g.addColorStop(1,'#6e4a26');
