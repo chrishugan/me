@@ -84,6 +84,9 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 ## Start screen
 - Title, the Rake shop button (where "How to play" used to be; there is no How to play section), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
 
+## Reset
+- The start screen has a small "↺ Reset to Level 1" button (tap twice to confirm). It sends level progress back to Level 1, Round 1 and drops any paused round; coins and owned rakes are kept. Rakes stay owned even if their unlock level hasn't been reached again.
+
 ## Level picker
 - Shows ◀ Level N · world name ▶, then the 5 rounds. Each round has a small 16×16 pixel-art badge for the level: the level's sky and ground colours (including repeat-effect colours), a pixel icon for the world (sun, autumn tree, rain cloud, palm tree, crescent moon, lollipop, snowy mountain, jack-o'-lantern, alien, volcano), and tiny pixel hints of effects (stars, rain, snow, aurora, rainbow, meteors, sprinkles, fog). No road/runway in the badge.
 
