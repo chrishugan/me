@@ -283,6 +283,7 @@ function themeAt(L){
   return t;
 }
 const lvHard=L=>1+L*.0001;
+const HAZ_NEAR=.6; // near (bottom) end of the yellow zone: hazards stay dangerous all the way down to here
 const HAZ_HALF=.25; // how far a rock or puddle reaches in front of/behind its centre (metres)
 const TRIP_COINS=10; // coins lost when you trip on a rock
 const IDLE_DRAIN=1; // stamina per second while standing still
@@ -458,11 +459,12 @@ function update(dt){
       if(hzd){
         // rocks and puddles only count when they pass through the centre (Perfect) band of your row;
         // checked against the distance covered this frame so fast running can't skip over the band
-        // a hazard hits you when any part of it touches the yellow Perfect band in your row: the band is drawn in the row
+        // a hazard hits you when any part of it is anywhere from the far edge of the yellow Perfect band back to the
+        // near (bottom) end of the yellow zone in your row: the band is drawn in the row
         // you're steering to (st.lane), and a hazard has some size (HAZ_HALF on each side); a last-second swipe away doesn't
         // save you if the camera is still mostly in its row
         const [b0,b1]=perfectZone(rake()),pz=o.pz??z;o.pz=z;
-        if(Math.min(pz,z)-HAZ_HALF<b1&&Math.max(pz,z)+HAZ_HALF>b0&&(o.lane===st.lane||Math.abs(st.camX-o.lane)<0.4)){
+        if(Math.min(pz,z)-HAZ_HALF<b1&&Math.max(pz,z)+HAZ_HALF>HAZ_NEAR&&(o.lane===st.lane||Math.abs(st.camX-o.lane)<0.4)){
           o.done=true;o.hit=true;
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;
             // tripping also costs 10 coins: taken from this round's coins first, then from the bank, never below 0
@@ -470,7 +472,7 @@ function update(dt){
             pop('Tripped! −15',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
           else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#7fe7f0');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
           else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
-        }else if(z<=b0)o.done=true;
+        }else if(z+HAZ_HALF<=HAZ_NEAR)o.done=true;
       } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0} // a crop you let pass in your own row breaks the Perfect streak
     }
     if(o.fly){o.fly.t+=dt;o.fly.vy+=1400*dt;o.fly.y+=o.fly.vy*dt}
