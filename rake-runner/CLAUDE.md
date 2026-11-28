@@ -73,6 +73,10 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 ## Level picker
 - Shows ◀ Level N · world name ▶, then the 5 rounds. Each round has a small 16×16 pixel-art badge for the level: the level's sky and ground colours (including repeat-effect colours), a pixel icon for the world (sun, autumn tree, rain cloud, palm tree, crescent moon, lollipop, snowy mountain, jack-o'-lantern, alien, volcano), and tiny pixel hints of effects (stars, rain, snow, aurora, rainbow, meteors, sprinkles, fog). No road/runway in the badge.
 
+## Test mode (prototype only, remove before release)
+- The start screen has a "🔓 Test mode: unlock all levels" button. It marks levels 1–100,000 as cleared so the endless levels can be previewed. It hides once used.
+- When 10+ levels are open, the level picker shows a "Go to level" box to jump straight to any open level.
+
 ## In-game menu
 - A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far. The game also auto-pauses when the player leaves the app or switches tabs. A paused round is saved, so after a reload the player is back on the pause menu and Resume continues from the same spot (same distance, crops, stamina and coins).
 
