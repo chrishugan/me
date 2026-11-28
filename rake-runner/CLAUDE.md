@@ -78,6 +78,9 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   They stack the same way (one more each visit, then start over). Twists change only the look and the rock/puddle mix, never crop counts or the hazard rate, while the level number keeps counting up forever (Level 11, Level 12, … Level 100, …). Difficulty and crop counts keep following the level number.
 - Scenery: fences along the field, trees and side props (hay bales, umbrellas, gumdrops, boulders, jack-o'-lanterns, crystals depending on world), distance fog. No barn/house.
 
+## Start screen
+- Title, the Rake shop button (where "How to play" used to be; there is no How to play section), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
+
 ## Level picker
 - Shows ◀ Level N · world name ▶, then the 5 rounds. Each round has a small 16×16 pixel-art badge for the level: the level's sky and ground colours (including repeat-effect colours), a pixel icon for the world (sun, autumn tree, rain cloud, palm tree, crescent moon, lollipop, snowy mountain, jack-o'-lantern, alien, volcano), and tiny pixel hints of effects (stars, rain, snow, aurora, rainbow, meteors, sprinkles, fog). No road/runway in the badge.
 
