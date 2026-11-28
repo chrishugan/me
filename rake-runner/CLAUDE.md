@@ -23,7 +23,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Coins per crop:
   - Center (Perfect) hit: 95% chance of a coin (5% chance of none); when it pays, 30% chance of 2 instead of 1.
   - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
-  - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects.
+  - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects. Fractions pay out as a chance of one extra coin (1.25× on 1 coin = 25% chance of 2), so multipliers average out exactly.
   - The Perfect streak resets on any non-Perfect rake, a rock hit, or any crop that passes you unraked, in any row.
 - Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
 
@@ -93,7 +93,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 |---|---|---|
 | Rusty Rake | free | starter, reach 2.4 |
 | Steel Rake | 150 | reach 2.9, stronger pull |
-| Golden Rake | 450 | 2× coins |
+| Golden Rake | 450 | 1.25× coins |
 | Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
 
