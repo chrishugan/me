@@ -44,7 +44,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Difficulty: rounds 1→5 get clearly harder; each new level adds only 0.01% on top (multiplier h = 1 + L × 0.0001, so level 100 is 1% harder than level 1). Scaling (L = level index from 0, rd = round index 0–4):
   - length = round((105 + rd*50) × h) meters (105 / 155 / 205 / 255 / 305 m at level 1)
   - hazard rate = (0.22 + rd*0.06) × h, rising +0.06 across a round
-  - crops in the field = 20 + rd*10 (20 / 30 / 40 / 50 / 60), the same every level
+  - crops in the field = 20 + rd*10 + L: 20 / 30 / 40 / 50 / 60 at level 1, then +1 crop in every round for each level (level 2: 21 / 31 / 41 / 51 / 61; level 100: 119 / 129 / 139 / 149 / 159). Rows are about 3 m apart and move closer (down to 1.3 m) when a field needs more crops; past that the field gets just long enough to fit them (length = max(normal length, ceil(crops × 1.25 × 1.3 + 12))), so the +1 per level never stops
   - stamina drain/sec = (3.0 + rd*0.4) × h
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20% (rewards still grow 15% per level; this is not difficulty)
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
