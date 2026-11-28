@@ -285,7 +285,7 @@ function themeAt(L){
 const lvHard=L=>1+L*.0001;
 const HAZ_NEAR=.6; // near (bottom) end of the yellow zone: hazards stay dangerous all the way down to here
 const HAZ_HALF=.25; // how far a rock or puddle reaches in front of/behind its centre (metres)
-const PERFECT_BOOST=2; // extra speed from a Perfect hit (golden carrot gives 4)
+const PERFECT_BOOST=3; // extra speed from a Perfect hit (golden carrot gives 5, or 6 when raked Perfect)
 const TRIP_COINS=5; // coins lost when you trip on a rock
 const IDLE_DRAIN=1; // stamina per second while standing still
 // levels 1 and 2 have fewer rocks and puddles (80% / 90%) and about twice as many golden carrots, so new players can learn
@@ -427,15 +427,15 @@ function stroke(){
   const perfect=(z>p0&&z<p1)||(R.auto&&st.strokes%10===0);
   st.streak=perfect?st.streak+1:0;
   const bonus=st.streak>=5?2:1;
-  const base=perfect?(Math.random()<.35?(Math.random()<.2?2:1):0):(Math.random()<.25?1:0); // Perfect: 35% chance of a coin, and 20% of those are 2 coins
+  const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.35?(Math.random()<.2?2:1):0):(Math.random()<.25?1:0)); // golden carrots always pay at least 1 coin // Perfect: 35% chance of a coin, and 20% of those are 2 coins
   // fractional multipliers (1.25×, 1.5×) pay the extra part as a chance of one more coin, so they average out exactly
   const raw=base*R.mult*bonus,gain=Math.floor(raw)+(Math.random()<raw%1?1:0);
   const two=R.dbl&&Math.random()<.5;
   st.coins+=gain;st.crops+=two?2:1;
   if(two)pop('Double crop! ×2',hx,H*.4,'#7fe7f0');
   const food=FOOD[best.k]+(perfect?1:0);
-  if(best.k==='gold'){st.v=Math.min(18,st.v+4);pop('Speed boost!',hx,H*.44,'#8fe3ff')}
-  else if(perfect){st.v=Math.min(17,st.v+PERFECT_BOOST)} // Perfect hits give a smaller speed boost than a golden carrot (+4)
+  if(best.k==='gold'){st.v=Math.min(18,st.v+(perfect?6:5));pop('Speed boost!',hx,H*.44,'#8fe3ff')} // golden carrot +5, or +6 if raked Perfect
+  else if(perfect){st.v=Math.min(17,st.v+PERFECT_BOOST)} // Perfect hits: +3
   st.stam=Math.min(100,st.stam+food);
   pop('+'+food+' ⚡',hx+W*.2,H*.5,'#c5f06b');
   if(gain>0){pop((perfect?'Perfect! ':'')+'+'+gain,hx,H*.56,null,true);for(let i=0;i<Math.min(gain,5);i++)st.flyc.push({x:hx+(Math.random()-.5)*40,y:H*.62,t:-i*.06})}
