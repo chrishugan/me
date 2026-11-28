@@ -103,7 +103,7 @@ Rakes are not level-locked; only coin price gates them. In the shop, a rake you 
 - Revive: 50 coins, or watch an ad (one revive per run). No revive when failing at the gate.
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +20 coins (1-minute cooldown).
-- Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $9.99, 4,000 for $19.99.
+- Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
 - In the prototype, ads are a 5-second countdown and packs are free; replace with a real ad SDK (e.g. AdMob/AppLovin rewarded ads) and StoreKit.
 
 ## Save data
