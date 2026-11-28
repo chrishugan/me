@@ -356,7 +356,7 @@ function spawn(){
 }
 const VAL={carrot:1,potato:1,pumpkin:2,gold:2};
 const needed=()=>Math.min(FD().needCount,Math.ceil(st.total*FD().need-1e-9));
-const FOOD={carrot:2,potato:2,pumpkin:2,corn:2,gold:14};
+const FOOD={carrot:5,potato:5,pumpkin:5,corn:5,gold:15};
 
 // projection
 const hy=()=>H*.36;
@@ -375,7 +375,7 @@ function stroke(){
   const R=rake();
   st.anim=0;st.strokes++;
   st.v=Math.min(17,st.v+2.7*R.power); // each stroke's push (was 3.6)
-  st.stam-=.7; // stamina per stroke
+  st.stam-=1.4; // stamina per stroke
   hideHint();
   let best=null,rock=null;
   for(const o of st.objs){
