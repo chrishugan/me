@@ -283,6 +283,7 @@ function themeAt(L){
   return t;
 }
 const lvHard=L=>1+L*.0001;
+const HAZ_HALF=.25; // how far a rock or puddle reaches in front of/behind its centre (metres)
 const TRIP_COINS=10; // coins lost when you trip on a rock
 const IDLE_DRAIN=1; // stamina per second while standing still
 // levels 1 and 2 have fewer rocks and puddles (80% / 90%) and about twice as many golden carrots, so new players can learn
@@ -457,8 +458,11 @@ function update(dt){
       if(hzd){
         // rocks and puddles only count when they pass through the centre (Perfect) band of your row;
         // checked against the distance covered this frame so fast running can't skip over the band
+        // a hazard hits you when any part of it touches the yellow Perfect band in your row: the band is drawn in the row
+        // you're steering to (st.lane), and a hazard has some size (HAZ_HALF on each side); a last-second swipe away doesn't
+        // save you if the camera is still mostly in its row
         const [b0,b1]=perfectZone(rake()),pz=o.pz??z;o.pz=z;
-        if(Math.min(pz,z)<b1&&Math.max(pz,z)>b0&&Math.abs(st.camX-o.lane)<0.4){
+        if(Math.min(pz,z)-HAZ_HALF<b1&&Math.max(pz,z)+HAZ_HALF>b0&&(o.lane===st.lane||Math.abs(st.camX-o.lane)<0.4)){
           o.done=true;o.hit=true;
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;
             // tripping also costs 10 coins: taken from this round's coins first, then from the bank, never below 0
