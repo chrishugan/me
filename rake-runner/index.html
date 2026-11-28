@@ -320,6 +320,8 @@ function fieldAt(gi){
 let save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0};
 try{const s=JSON.parse(localStorage.getItem('rakeRunner')||'null');if(s&&s.owned)save=Object.assign(save,s)}catch(e){}
 const persist=()=>{try{localStorage.setItem('rakeRunner',JSON.stringify(save))}catch(e){}};
+// one-time (prototype): a save that used test mode's "unlock all levels" goes back to a fresh level-1 start, once
+if(save.cleared>=100000&&!save.wasReset){save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0,wasReset:true};try{localStorage.removeItem('rakeRunnerRun')}catch(e){}persist()}
 const rake=()=>RAKES.find(r=>r.id===save.equip)||RAKES[0];
 
 const $=id=>document.getElementById(id);
