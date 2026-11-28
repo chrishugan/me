@@ -41,13 +41,13 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   5. Final Field — 55% — Expert
 - After clearing round 5, the **Next level** button starts round 1 of the next level right away and shows text over the field for 3 s (then fades): "Now entering", "Level N", the farm name (e.g. Autumn Orchard) and "Round 1". No separate screen.
 - A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
-- Scaling (L = level index from 0, rd = round index 0–4):
-  - length = 105 + rd*50 + min(100, L*7) meters (105 m for level 1 round 1, up to 405 m late in the game)
-  - hazard rate = min(0.62, 0.22 + rd*0.06 + min(0.14, L*0.012)), rising +0.06 across a round
-  - crops in the field = max(10, 20 + rd*10 − L): +10 per round within a level, and every round has 1 fewer crop each new level (level 1: 20/30/40/50/60, level 2: 19/29/39/49/59, level 3: 18/28/38/48/58, …)
+- Difficulty: rounds 1→5 get clearly harder; each new level adds only 0.01% on top (multiplier h = 1 + L × 0.0001, so level 100 is 1% harder than level 1). Scaling (L = level index from 0, rd = round index 0–4):
+  - length = round((105 + rd*50) × h) meters (105 / 155 / 205 / 255 / 305 m at level 1)
+  - hazard rate = (0.22 + rd*0.06) × h, rising +0.06 across a round
+  - crops in the field = 20 + rd*10 (20 / 30 / 40 / 50 / 60), the same every level
+  - stamina drain/sec = (3.0 + rd*0.4) × h
+  - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20% (rewards still grow 15% per level; this is not difficulty)
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
-  - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
-  - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
 - 10 worlds cycle in this order (farms first, then wilder places; bright and dark alternate). Every world keeps the same road, rows, crops, hazards, fence line and rake; only scenery changes:
   1. Sunny Fields: green hills, round trees, hay bales
   2. Autumn Orchard: orange trees
