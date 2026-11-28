@@ -317,7 +317,8 @@ function update(dt){
   st.v-=st.v*1.35*dt;if(st.v<.02)st.v=0;
   st.dist+=st.v*dt;
   st.camX+=(st.lane-st.camX)*Math.min(1,dt*12);
-  st.stam-=FD().drain*dt;
+  // stamina only drains while you are moving; standing still (not raking) keeps it where it is
+  if(st.v>0.5)st.stam-=FD().drain*dt*Math.min(1,st.v/6);
   if(st.anim>=0){st.anim+=dt/.3;if(st.anim>=1)st.anim=-1}
   spawn();
   for(const o of st.objs){
