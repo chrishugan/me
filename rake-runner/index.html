@@ -213,7 +213,7 @@ details.how summary{font-weight:800;cursor:pointer}
 const RAKES=[
   {id:'rusty',name:'Rusty Rake',cost:0,reach:2.4,mult:1,power:1,head:'#8d7f74',handle:'#8a5a3a',desc:'Trusty starter.'},
   {id:'steel',name:'Steel Rake',cost:150,reach:2.9,mult:1,power:1.15,head:'#b9c4cc',handle:'#6d4a2e',desc:'Longer reach, stronger pull.'},
-  {id:'golden',name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',desc:'1.25× coins on every crop.'},
+  {id:'golden',name:'Golden Rake',cost:450,reach:2.6,mult:1.25,power:1.1,head:'#f2c230',handle:'#7a4b22',allCoins:true,desc:'1.25× all coins you earn: crops and clear bonuses.'},
   {id:'fork',name:'Pitchfork',cost:1000,reach:2.7,mult:1,power:1.2,head:'#5d6670',handle:'#4d2f1a',breaks:true,desc:'Smashes rocks (30% chance of a coin each).'},
   {id:'diamond',name:'Diamond Rake',cost:4000,reach:3.2,mult:1.5,power:1.3,head:'#7fe7f0',handle:'#3d2a52',dbl:true,desc:'50% chance each crop counts double. 1.5× coins.'}
 ];
@@ -874,7 +874,10 @@ function win(){clearRun();
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   save.at=fieldIx+1; // cleared: next time the player continues from the next round
-  let bonus=first?f.reward:Math.round(f.reward*.2);const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
+  let bonus=first?f.reward:Math.round(f.reward*.2);
+  // Golden Rake: 1.25× on the clear bonus too
+  if(rake().allCoins){const rb=bonus*rake().mult;bonus=Math.floor(rb)+(Math.random()<rb%1?1:0)}
+  const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
   st.coins+=bonus;const earned=bank();persist();
   $('adDouble').disabled=!!save.nextDouble;$('adDouble').textContent=save.nextDouble?'2× bonus ready for next round ✓':'📺 Watch ad: 2× bonus next round';
   $('wTitle').textContent='Round '+f.round+' cleared!';
