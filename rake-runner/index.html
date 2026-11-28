@@ -367,14 +367,14 @@ function stroke(){
   for(const o of st.objs){
     if(o.done||o.lane!==st.lane||o.k==='puddle')continue;
     const z=o.w-st.dist;
-    if(o.k==='rock'){if(z>0.8&&z<1.15&&!rock)rock=o;continue}
+    if(o.k==='rock'){const [b0,b1]=perfectZone(R);if(z>b0&&z<b1&&!rock)rock=o;continue}
     if(z>0.6&&z<R.reach&&(!best||z<best.w-st.dist))best=o;
   }
   if(!best)best=rock;
   const hx=W/2,hY=H*.84;
   if(!best){dirt(hx,hY,10);return}
   const z=best.w-st.dist;
-  best.done=true;
+  best.done=true;best.raked=true;
   if(best.k==='rock'){
     if(R.breaks){dirt(hx,hY,18,'#8f8f8f');if(Math.random()<.3){st.coins+=1;pop('Smash! +1',hx,H*.55,null,true);st.flyc.push({x:hx,y:H*.62,t:0})}else pop('Smash!',hx,H*.55)}
     else{st.stam-=20;st.streak=0;shake=.35;pop('CLANG! −20',hx,H*.55,'#ff6b5a');dirt(hx,hY,14,'#9a9a9a')}
@@ -413,13 +413,14 @@ function update(dt){
     const hzd=o.k==='rock'||o.k==='puddle';
     if(!o.done){
       if(hzd){
-        // hazards have a body: you hit one if you are in (or most of the way into) its row at any moment while it is under you
-        if(z<=-0.3)o.done=true;
-        else if(z<(o.k==='puddle'?0.8:0.9)&&Math.abs(st.camX-o.lane)<0.4){
+        // rocks and puddles only count when they pass through the centre (Perfect) band of your row;
+        // checked against the distance covered this frame so fast running can't skip over the band
+        const [b0,b1]=perfectZone(rake()),pz=o.pz??z;o.pz=z;
+        if(Math.min(pz,z)<b1&&Math.max(pz,z)>b0&&Math.abs(st.camX-o.lane)<0.4){
           o.done=true;o.hit=true;
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;pop('Tripped! −15',W/2,H*.55,'#ff6b5a');dirt(W/2,H*.9,10,'#9a9a9a')}
           else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
-        }
+        }else if(z<=b0)o.done=true;
       } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0}
     }
     if(o.fly){o.fly.t+=dt;o.fly.vy+=1400*dt;o.fly.y+=o.fly.vy*dt}
@@ -740,7 +741,7 @@ function draw(t){
   for(const {o,z} of vis){
     if(o.fly){crop(o.k,o.fly.x,o.fly.y,sc(0.8),t,o.w);continue}
     if(o.done&&o.k!=='puddle'&&o.k!=='rock')continue;
-    if(o.done&&o.k==='rock'&&z>0&&!o.hit)continue;
+    if(o.raked&&o.k==='rock'&&z>0)continue;
     crop(o.k,px(o.lane,z),py(z),sc(z),t,o.w);
   }
   fog();
