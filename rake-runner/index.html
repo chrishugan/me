@@ -451,6 +451,7 @@ function update(dt){
 }
 
 // ---------- drawing ----------
+const REDUCED_MOTION=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 function skyExtras(f){
   const now=performance.now()/1000,Y=hy(),m=Math.min(W,H);
   if(f.aurora){for(let b=0;b<3;b++){const g=ctx.createLinearGradient(0,Y*.1,0,Y*.7);const c=b===1?'255,90,200':'60,255,170';g.addColorStop(0,'rgba('+c+',0)');g.addColorStop(.5,'rgba('+c+',.45)');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;
@@ -700,9 +701,12 @@ function weather(t){
   if(f.night){ctx.fillStyle='rgba(10,15,40,.18)';ctx.fillRect(0,0,W,H)}
   if(f.dusk){ctx.fillStyle='rgba(120,40,90,.18)';ctx.fillRect(0,0,W,H)}
   if(f.fogWash){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(225,230,235,.45)');g.addColorStop(.6,'rgba(225,230,235,.25)');g.addColorStop(1,'rgba(225,230,235,.08)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  if(f.lightning){const now=performance.now()/1000,k=Math.floor(now/3),ph=now-k*3;
-    if(ph<.3){const x0=W*(.15+.7*rnd(k+3));ctx.strokeStyle='rgba(255,255,230,'+(1-ph/.3)+')';ctx.lineWidth=4;ctx.shadowColor='#fff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x0,0);let x=x0,y=0;for(let i=1;i<=6;i++){x+=(rnd(k*7+i)-.5)*W*.12;y=hy()*.9*i/6;ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
-      ctx.fillStyle='rgba(255,255,255,'+(.4*(1-ph/.3))+')';ctx.fillRect(0,0,W,H)}}
+  // Lightning, made photosensitivity-safe: one strike every 8 s at most, it eases in and out over about 1.2 s
+  // (no sudden on/off), and there is no full-screen white flash, only a faint sky glow. With reduced motion turned on, no strikes at all.
+  if(f.lightning&&!REDUCED_MOTION){const now=performance.now()/1000,per=8,k=Math.floor(now/per),ph=now-k*per,dur=1.2;
+    if(ph<dur){const a=Math.sin(Math.PI*ph/dur);const x0=W*(.15+.7*rnd(k+3));
+      const sg=ctx.createLinearGradient(0,0,0,hy());sg.addColorStop(0,'rgba(220,225,255,'+(.12*a)+')');sg.addColorStop(1,'rgba(220,225,255,0)');ctx.fillStyle=sg;ctx.fillRect(-W*.3,0,W*1.6,hy());
+      ctx.strokeStyle='rgba(235,235,215,'+(.75*a)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,0);let x=x0,y=0;for(let i=1;i<=6;i++){x+=(rnd(k*7+i)-.5)*W*.12;y=hy()*.9*i/6;ctx.lineTo(x,y)}ctx.stroke()}}
   if(f.weather==='rain'){
     ctx.fillStyle='rgba(30,40,60,.12)';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();
