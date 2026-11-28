@@ -417,7 +417,7 @@ function stroke(){
   const perfect=(z>p0&&z<p1)||(R.auto&&st.strokes%10===0);
   st.streak=perfect?st.streak+1:0;
   const bonus=st.streak>=5?2:1;
-  const base=perfect?(Math.random()<.3?2:1):(Math.random()<.25?1:0);
+  const base=perfect?(Math.random()<.05?0:(Math.random()<.3?2:1)):(Math.random()<.25?1:0); // Perfect: 95% chance of a coin (30% of those are 2)
   const gain=Math.round(base*R.mult*bonus);
   const two=R.dbl&&Math.random()<.5;
   st.coins+=gain;st.crops+=two?2:1;
