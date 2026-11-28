@@ -83,6 +83,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Test mode (prototype only, remove before release)
 - The start screen has a "🔓 Test mode: unlock all levels" button. It marks levels 1–100,000 as cleared so the endless levels can be previewed. It hides once used.
+- A "↺ Test mode: start over as a new player" button (tap twice) erases all progress: back to level 1, 0 coins, only the Rusty Rake.
 - When 10+ levels are open, the level picker shows a "Go to level" box to jump straight to any open level.
 
 ## In-game menu
