@@ -20,6 +20,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Crops: carrot, potato, pumpkin and corn (a tall stalk with a yellow cob). Corn appears in every round's mix (about 1 in 4 crops); adding it does not change how many crops a round has.
 - Crops restore stamina: carrot, potato, pumpkin and corn +5 each, golden carrot +15 (+1 extra on a Perfect).
 - Golden carrot also gives a small speed boost (+4 speed, cap 18).
+- A Perfect hit gives a smaller speed boost (+2 speed, cap 17). A golden carrot raked Perfect gets the golden boost only.
 - Coins per crop:
   - Center (Perfect) hit: 35% chance of a coin; when it pays, 20% chance of 2 instead of 1 (overall: 65% nothing, 28% one coin, 7% two coins).
   - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
