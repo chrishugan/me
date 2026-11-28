@@ -244,9 +244,10 @@ function themeAt(L){
   if(cyc>0){
     const ok={night:!base.night,dusk:!base.night,fog:true,storm:!base.weather,snow:!base.snow&&!base.weather&&!base.noSnow,lightning:!!(base.night||base.weather==='rain'||base.storms)};
     const fx=base.twists||TWIST_ORDER.filter(e=>ok[e]);
-    const pick=[fx[(cyc-1+bi)%fx.length]]; // offset by look, so neighbouring levels get different twists
-    // from the 6th time (VI) on, add a second twist that goes with the first
-    if(cyc>=5)for(let k=1;k<fx.length;k++){const e=fx[(cyc-1+bi+k)%fx.length];if(!(CLASH[pick[0]]||[]).includes(e)){pick.push(e);break}}
+    // each repeat adds one more twist on top of the ones before (II: 1, III: 2, …) until the world has them all,
+    // then it starts over with one. The starting twist is offset by world so neighbouring levels differ.
+    const n=fx.length,count=((cyc-1)%n)+1,pick=[];
+    for(let k=0;k<count;k++)pick.push(fx[(bi+k)%n]);
     // trees change colour on most repeats (like a new season), unless the twist sets its own
     if(!base.snow&&!base.treeStyle)t.tree=SEASON_TREES[(cyc+bi)%SEASON_TREES.length];
     for(const e of pick){
