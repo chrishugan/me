@@ -402,6 +402,8 @@ function coinAt(x,y,r,spin){const w=Math.max(.15,Math.abs(Math.cos(spin||0)));ct
 function dirt(x,y,n,col){for(let i=0;i<n;i++)st.parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*320-60,life:.7+Math.random()*.4,c:col||(Math.random()<.5?'#5a3518':'#7a4a26'),r:2+Math.random()*4})}
 
 // Perfect zone: a band in the middle of the rake's reach (0.6 to rake.reach), so it sits centred in the yellow zone
+// is a crop in the Perfect band? (a little extra room on the far side, because a crop is drawn standing up from where it sits)
+const inBand=z=>{const [b0,b1]=perfectZone(rake());return z>b0-.02&&z<b1+.12};
 const perfectZone=R=>{const c=(0.6+RAKES[0].reach)/2;return [c-.28,c+.28]}; // every rake uses the Rusty Rake's band (1.22-1.78 m), same size and place
 function stroke(){
   if(!running)return;
@@ -410,7 +412,7 @@ function stroke(){
   st.v=Math.min(17,st.v+2.7*R.power); // each stroke's push (was 3.6)
   st.stam-=1.6; // stamina per stroke
   hideHint();
-  let best=null,rock=null;
+  let best=null,rock=null,bandCrop=null;
   for(const o of st.objs){
     if(o.done||o.lane!==st.lane||o.k==='puddle')continue;
     const z=o.w-st.dist;
@@ -419,7 +421,10 @@ function stroke(){
     // Other rakes: only hit a rock that's in the Perfect band (CLANG).
     if(o.k==='rock'){const [b0,b1]=perfectZone(R);const lo=R.breaks?0.6:b0,hi=R.breaks?R.reach+FORK_ROCK_EXTRA:b1;if(z>lo&&z<hi&&(!rock||z<rock.w-st.dist))rock=o;continue}
     if(z>0.6&&z<R.reach&&(!best||z<best.w-st.dist))best=o;
+    // a crop in the Perfect band always wins over other crops, so a crop in the band is always raked as a Perfect
+    if(inBand(z)&&(!bandCrop||z<bandCrop.w-st.dist))bandCrop=o;
   }
+  if(bandCrop)best=bandCrop;
   // Pitchfork smashes whichever is closer, the rock or the crop; other rakes prefer the crop
   if(R.breaks&&rock&&(!best||rock.w<best.w))best=rock;
   if(!best)best=rock;
@@ -433,7 +438,7 @@ function stroke(){
     return;
   }
   const [p0,p1]=perfectZone(R);
-  const perfect=(z>p0&&z<p1)||(R.auto&&st.strokes%10===0);
+  const perfect=inBand(z)||(R.auto&&st.strokes%10===0);
   st.streak=perfect?st.streak+1:0;
   const bonus=st.streak>=5?2:1;
   const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.35?(Math.random()<.2?2:1):0):(Math.random()<.25?1:0)); // golden carrots always pay at least 1 coin // Perfect: 35% chance of a coin, and 20% of those are 2 coins

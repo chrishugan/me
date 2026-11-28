@@ -13,7 +13,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Camera bobs with speed. No camera tilt when switching rows.
 - A yellow zone in front of the rake shows reach. A wider, shorter, brighter center band is the **Perfect** zone.
   - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: the same for every rake, the Rusty Rake's band: 1.22–1.78 m ahead (0.56 deep). Rakes with a longer reach can still pick up crops further away, but Perfects, rock CLANGs and hazard hits all use this one band.
-  - When raking, crops in reach are preferred over rocks.
+  - When raking, crops in reach are preferred over rocks, and a crop inside the Perfect band (1.20–1.90 m, a little extra room at the far edge because crops are drawn standing up) is always raked first, so a crop in the band is always a Perfect hit, with every rake.
 
 ## Crops, coins, stamina
 - Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). Standing still drains 1 stamina per second (so stopping to plan isn't free); moving never drains less than a third of the full rate. Each stroke costs 1.6 stamina; a miss (a stroke that rakes nothing: no crop or rock in reach) costs 2.5.
