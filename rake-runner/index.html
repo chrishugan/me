@@ -323,15 +323,16 @@ function update(dt){
   for(const o of st.objs){
     const z=o.w-st.dist;
     const hzd=o.k==='rock'||o.k==='puddle';
-    // puddles trigger as you step in (z<0.8, still on screen); everything else when it reaches you
-    if(!o.done&&z<(o.k==='puddle'?0.8:0)){
-      o.done=true;
-      // hazards only count if you are actually over them right now; swiping next to one, or into its row after passing it, is safe
-      if(hzd?Math.abs(st.camX-o.lane)<0.3:o.lane===st.lane){
-        if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;pop('Tripped! −15',W/2,H*.55,'#ff6b5a')}
-        else if(o.k==='puddle'){st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
-        else{st.streak=0}
-      } else if(o.k!=='rock'&&o.k!=='puddle'){/* missed crop in other row */}
+    if(!o.done){
+      if(hzd){
+        // hazards have a body: you hit one if you are in (or most of the way into) its row at any moment while it is under you
+        if(z<=-0.3)o.done=true;
+        else if(z<(o.k==='puddle'?0.8:0.9)&&Math.abs(st.camX-o.lane)<0.4){
+          o.done=true;o.hit=true;
+          if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;pop('Tripped! −15',W/2,H*.55,'#ff6b5a');dirt(W/2,H*.9,10,'#9a9a9a')}
+          else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
+        }
+      } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0}
     }
     if(o.fly){o.fly.t+=dt;o.fly.vy+=1400*dt;o.fly.y+=o.fly.vy*dt}
   }
@@ -543,7 +544,7 @@ function draw(t){
   for(const {o,z} of vis){
     if(o.fly){crop(o.k,o.fly.x,o.fly.y,sc(0.8),t,o.w);continue}
     if(o.done&&o.k!=='puddle'&&o.k!=='rock')continue;
-    if(o.done&&o.k==='rock'&&z>0)continue;
+    if(o.done&&o.k==='rock'&&z>0&&!o.hit)continue;
     crop(o.k,px(o.lane,z),py(z),sc(z),t,o.w);
   }
   fog();
