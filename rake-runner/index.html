@@ -78,6 +78,7 @@ details.how summary{font-weight:800;cursor:pointer}
 .lvtc{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:lvtIn .7s cubic-bezier(.2,1.4,.4,1) both}
 .lvtc small{font:800 15px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .lvtc b{font:clamp(64px,20vw,96px)/1 'Lilita One',sans-serif;color:var(--straw);text-shadow:0 5px 0 var(--ink)}
+.lvtc span{font:clamp(30px,9vw,40px)/1.1 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 var(--ink);text-wrap:balance}
 .lvtc em{font-style:normal;font-weight:800;margin-top:10px;background:rgba(42,26,14,.72);color:#fff;border-radius:999px;padding:6px 14px}
 @keyframes lvtIn{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lvtc{animation:none}}
@@ -165,7 +166,8 @@ details.how summary{font-weight:800;cursor:pointer}
     <div class="lvtc" id="lvtc">
       <small>Now entering</small>
       <b id="lvtN">Level 2</b>
-      <em id="lvtR">Round 1 · Carrot Patch</em>
+      <span id="lvtT">Autumn Orchard</span>
+      <em id="lvtR">Round 1</em>
     </div>
   </div>
 
@@ -623,7 +625,7 @@ function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style
 const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause'])$(id).hidden=true};
 // in-game menu: pause, then resume, restart, or jump to any unlocked level
 function showPause(){
-  $('pWhere').textContent='Level '+CUR.level+' · Round '+CUR.round+': '+CUR.name;
+  $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round;
   hideAll();$('pause').hidden=false;
 }
 function openMenu(){
@@ -651,7 +653,7 @@ function gameOver(gate){clearRun();
   running=false;const earned=bank();
   $('oTitle').textContent=gate?'Not enough crops!':'Out of stamina!';
   $('oDist').textContent=Math.floor(st.dist);$('oCoins').textContent=earned;$('oCrops').textContent=st.crops;
-  $('oLeft').textContent=gate?('You reached the gate with '+st.crops+' crops, but '+FD().name+' needs '+needed()+' ('+Math.round(FD().need*100)+'%).'):(Math.ceil(st.len-st.dist)+' m to the finish gate of '+FD().name+'.');
+  $('oLeft').textContent=gate?('You reached the gate with '+st.crops+' crops, but Round '+FD().round+' needs '+needed()+' ('+Math.round(FD().need*100)+'%).'):(Math.ceil(st.len-st.dist)+' m to the finish gate.');
   $('revive').hidden=!!gate;$('adRevive').hidden=!!gate||st.revived;
   $('revive').disabled=st.revived||save.coins<50;
   $('revive').innerHTML=st.revived?'Revive used':'Keep farming (50 <i class="coin"></i>)';
@@ -663,10 +665,10 @@ function win(){clearRun();
   let bonus=first?f.reward:Math.round(f.reward*.2);const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
   st.coins+=bonus;const earned=bank();persist();
   $('adDouble').disabled=!!save.nextDouble;$('adDouble').textContent=save.nextDouble?'2× bonus ready for next round ✓':'📺 Watch ad: 2× bonus next round';
-  $('wTitle').textContent=f.name+' cleared!';
+  $('wTitle').textContent='Round '+f.round+' cleared!';
   $('wCrops').textContent=st.crops+'/'+st.total;$('wCoins').textContent=earned-bonus;$('wBonus').textContent='+'+bonus+(dbl?' (2×)':first?'':' (replay)');
   const nx=fieldAt(fieldIx+1);
-  $('wNext').textContent=f.round===5?('Level '+f.level+' complete! '+(first?'Unlocked':'Next')+': Level '+nx.level):((first?'Unlocked: ':'Up next: ')+'Round '+nx.round+' · '+nx.name);
+  $('wNext').textContent=f.round===5?('Level '+f.level+' complete! '+(first?'Unlocked':'Next')+': Level '+nx.level+' · '+nx.theme):((first?'Unlocked: ':'Up next: ')+'Round '+nx.round);
   $('next').textContent=f.round===5?'Next level':'Next round';
   $('win').hidden=false;
 }
@@ -674,10 +676,10 @@ let viewLevel=0;
 function renderFields(){
   const maxL=Math.floor(save.cleared/5);viewLevel=Math.max(0,Math.min(viewLevel,maxL));
   const th=themeAt(viewLevel);
-  let h='<div class="lv"><button class="lvb" data-d="-1" '+(viewLevel<=0?'disabled':'')+' aria-label="Previous level">◀</button><div><b>Level '+(viewLevel+1)+'</b></div><button class="lvb" data-d="1" '+(viewLevel>=maxL?'disabled':'')+' aria-label="Next level">▶</button></div>';
+  let h='<div class="lv"><button class="lvb" data-d="-1" '+(viewLevel<=0?'disabled':'')+' aria-label="Previous level">◀</button><div><b>Level '+(viewLevel+1)+'</b><small>'+th.name+'</small></div><button class="lvb" data-d="1" '+(viewLevel>=maxL?'disabled':'')+' aria-label="Next level">▶</button></div>';
   for(let i=0;i<5;i++){
     const gi=viewLevel*5+i,f=fieldAt(gi),lock=gi>save.cleared,done=gi<save.cleared;
-    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><i style="background:linear-gradient('+f.sky[0]+' 50%,'+f.soil[0]+' 50%)"></i><span><b>Round '+(i+1)+': '+f.name+'</b><small>'+f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag+'</small></span><em>'+(lock?'🔒':done?'✓ Cleared':'Play ▶')+'</em></button>';
+    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><i style="background:linear-gradient('+f.sky[0]+' 50%,'+f.soil[0]+' 50%)"></i><span><b>Round '+(i+1)+'</b><small>'+f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag+'</small></span><em>'+(lock?'🔒':done?'✓ Cleared':'Play ▶')+'</em></button>';
   }
   $('fields').innerHTML=h;
   $('best').innerHTML='Bank: '+save.coins+' <i class="coin"></i> · Rounds cleared: '+save.cleared;
@@ -691,7 +693,7 @@ let lvtTimer=0;
 function levelIntro(ix){
   begin(ix,true);
   const f=FD(),ov=$('lvt'),c=$('lvtc');
-  $('lvtN').textContent='Level '+f.level;$('lvtR').textContent='Round 1 · '+f.name;
+  $('lvtN').textContent='Level '+f.level;$('lvtT').textContent=f.theme;$('lvtR').textContent='Round 1';
   c.style.animation='none';void c.offsetWidth;c.style.animation='';
   ov.classList.remove('out');ov.hidden=false;
   clearTimeout(lvtTimer);lvtTimer=setTimeout(()=>{ov.classList.add('out');lvtTimer=setTimeout(()=>ov.hidden=true,500)},3000);
