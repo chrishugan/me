@@ -230,10 +230,30 @@ const ROUNDS=[
   {name:'Rocky Ridge',kinds:['potato','pumpkin','carrot'],tag:'Hard'},
   {name:'Final Field',kinds:['carrot','potato','pumpkin'],tag:'Expert'}
 ];
-// 10 level looks that repeat in order forever; the level number keeps counting up.
+// 10 level looks that repeat in order forever (with a twist each time); the level number keeps counting up.
 // Repeats get a Roman numeral for how many times that look has come up: Level 11 = Sunny Fields II, Level 100 = Stormy Night X.
 function roman(n){let r='';for(const [v,t] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=t;n-=v}return r}
-function themeAt(L){const base=THEMES[L%THEMES.length],times=Math.floor(L/THEMES.length)+1;return Object.assign({},base,{sky:base.sky.slice(),name:base.name+(times>1?' '+roman(times):'')})}
+function themeAt(L){
+  const base=THEMES[L%THEMES.length],times=Math.floor(L/THEMES.length)+1,cyc=times-1;
+  const t=Object.assign({},base,{sky:base.sky.slice(),name:base.name+(times>1?' '+roman(times):'')});
+  // every repeat gets a twist on the look, rotating through the ones that suit this level; from the 6th time on, two twists at once
+  if(cyc>0){
+    const fx=[];
+    if(!base.night)fx.push('dusk');
+    fx.push('fog');
+    if(!base.weather)fx.push('rain');
+    if(base.night||base.weather==='rain')fx.push('lightning');
+    const pick=[fx[(cyc-1)%fx.length]];if(cyc>=5&&fx.length>1)pick.push(fx[cyc%fx.length]);
+    for(const e of pick){
+      if(e==='dusk'){t.sky=[shade(base.sky[0],-.18),shade(base.sky[1],-.1)];t.hill=shade(base.hill,-.1);t.grass=shade(base.grass,-.08);t.dusk=true}
+      if(e==='fog')t.fog=Math.max(base.fog||1,1.6)+(base.fog?.4:0);
+      if(e==='rain'){t.weather='rain';t.puddles=1.4;t.sun=null}
+      if(e==='lightning')t.lightning=true;
+    }
+    t.fx=pick;
+  }
+  return t;
+}
 function fieldAt(gi){
   const L=Math.floor(gi/5),rd=gi%5,th=themeAt(L),R=ROUNDS[rd];
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,
@@ -520,6 +540,9 @@ function weather(t){
   const f=FD();
   if(f.night){ctx.fillStyle='rgba(10,15,40,.18)';ctx.fillRect(0,0,W,H)}
   if(f.dusk){ctx.fillStyle='rgba(60,30,60,.1)';ctx.fillRect(0,0,W,H)}
+  if(f.lightning){const now=performance.now()/1000,k=Math.floor(now/5),ph=now-k*5;
+    if(ph<.3){const x0=W*(.15+.7*rnd(k+3));ctx.strokeStyle='rgba(255,255,230,'+(1-ph/.3)+')';ctx.lineWidth=4;ctx.shadowColor='#fff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x0,0);let x=x0,y=0;for(let i=1;i<=6;i++){x+=(rnd(k*7+i)-.5)*W*.12;y=hy()*.9*i/6;ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(255,255,255,'+(.25*(1-ph/.3))+')';ctx.fillRect(0,0,W,H)}}
   if(f.weather==='rain'){
     ctx.fillStyle='rgba(30,40,60,.12)';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();
