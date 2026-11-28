@@ -95,7 +95,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Rusty Rake | free | start | starter, reach 2.4 |
 | Steel Rake | 150 | Level 1 (start) | reach 2.9, stronger pull |
 | Golden Rake | 450 | Level 3 | 1.25× on all coins earned in play (crops and round-clear bonuses; not ads or coin packs) |
-| Pitchfork | 1,000 | Level 5 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
+| Pitchfork | 1,000 | Level 5 | raking a rock smashes it (no CLANG, and it can't trip you after); 30% chance of 1 coin per smash; running over a rock you didn't rake still trips you; no coin multiplier |
 | Diamond Rake | 4,000 | Level 7 | goes straight through puddles (no slowdown); 50% chance each crop counts double toward the goal; 1.5× coins |
 
 Every player starts with only the Rusty Rake. The others unlock by level, then cost coins: Steel from the start (Level 1), Golden from Level 3, Pitchfork from Level 5, Diamond from Level 7 ("reached" = cleared every round of the level before). Locked rakes show their price in red on the button (can't be bought yet) with "Unlocks at Level N" underneath the description. Rakes already owned always stay usable. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
