@@ -777,14 +777,32 @@ function weather(t){
   }
 }
 function vignette(){const g=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+// Pitchfork head: four long pointed tines curving out of a rounded bridge, joined to the handle by a short metal neck
+function drawForkHead(R,hx,hY,hw,tl){
+  const metal=(x0,x1)=>{const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,shade(R.head,-.45));g.addColorStop(.45,shade(R.head,.4));g.addColorStop(1,shade(R.head,-.35));return g};
+  const n=4,tw=Math.max(3,W*.02),bridgeY=hY-H*.004;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n-.5,x0=hx+t*hw,lean=t*hw*.12,xt=x0+lean;
+    ctx.fillStyle=metal(x0-tw,x0+tw);ctx.beginPath();
+    ctx.moveTo(x0-tw/2,bridgeY);ctx.quadraticCurveTo(x0-tw/2+lean*.4,hY+tl*.55,xt-tw*.12,hY+tl*.92);ctx.lineTo(xt,hY+tl); // pointed tip
+    ctx.lineTo(xt+tw*.12,hY+tl*.92);ctx.quadraticCurveTo(x0+tw/2+lean*.4,hY+tl*.55,x0+tw/2,bridgeY);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x0-tw*.15,bridgeY+H*.006,Math.max(1,tw*.18),tl*.55);
+  }
+  // rounded bridge joining the tines
+  ctx.strokeStyle=metal(hx-hw/2,hx+hw/2);ctx.lineWidth=Math.max(4,H*.016);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(hx-hw*.4,bridgeY+H*.006);ctx.quadraticCurveTo(hx,bridgeY-H*.03,hx+hw*.4,bridgeY+H*.006);ctx.stroke();
+  // short neck (ferrule) up into the handle
+  const nw=W*.034;ctx.fillStyle=metal(hx-nw,hx+nw);ctx.beginPath();ctx.moveTo(hx-nw/2,bridgeY-H*.018);ctx.lineTo(hx+nw/2,bridgeY-H*.018);ctx.lineTo(hx+nw*.4,bridgeY-H*.05);ctx.lineTo(hx-nw*.4,bridgeY-H*.05);ctx.fill();
+  ctx.fillStyle=shade(R.head,-.2);ctx.fillRect(hx-nw*.55,bridgeY-H*.03,nw*1.1,H*.007);
+}
 function drawRake(){
   const R=rake();let k=st.anim<0?0:st.anim,off;
   if(k<.25)off=-k/.25*.06;else if(k<.55)off=-.06+(k-.25)/.3*.2;else off=.14*(1-(k-.55)/.45);
   const bob=st.anim<0?Math.sin(performance.now()/300)*.006:0;
   // the rake's teeth reach the far edge of its Perfect band, so it looks like it rakes where it really rakes (and the crop stays visible)
   // (the scene is drawn scaled 1.08 from the bottom edge, so convert the band's ground position to screen space)
-  const tl=H*.055,[pz0,pz1]=perfectZone(R),bandY=H+(py(pz1+.15)-H)*1.08;
-  const hY=bandY-tl+H*(off+bob),hx=W/2,hw=W*.44*(1+off*.8),depth=H*.02*(1+off);
+  const fork=R.id==='fork',tl=H*(fork?.1:.055),[pz0,pz1]=perfectZone(R),bandY=H+(py(pz1+.15)-H)*1.08;
+  const hY=bandY-tl+H*(off+bob),hx=W/2,hw=W*(fork?.27:.44)*(1+off*.8),depth=H*.02*(1+off);
   // ground shadow of the rake head
   ctx.fillStyle='rgba(0,0,0,'+(.18+off)+')';ctx.beginPath();ctx.ellipse(hx+W*.03,hY+tl+H*.03-off*H*.2,hw*.55,H*.02,0,0,7);ctx.fill();
   // handle (cylinder shading)
@@ -792,8 +810,9 @@ function drawRake(){
   const hg=ctx.createLinearGradient(ax-nx*hwid/2,ay-ny*hwid/2,ax+nx*hwid/2,ay+ny*hwid/2);
   hg.addColorStop(0,shade(R.handle,-.45));hg.addColorStop(.35,shade(R.handle,.35));hg.addColorStop(1,shade(R.handle,-.35));
   ctx.strokeStyle=hg;ctx.lineCap='round';ctx.lineWidth=hwid;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(hx,hY);ctx.stroke();
+  if(fork){drawForkHead(R,hx,hY,hw,tl);return}
   // tines (tapered, shaded)
-  const n=R.id==='fork'?4:9;
+  const n=9;
   for(let i=0;i<n;i++){
     const x=hx-hw/2+hw*(i+.5)/n,tw=Math.max(3,W*.016),lean=(x-hx)*.06;
     const g=ctx.createLinearGradient(x-tw/2,0,x+tw/2,0);g.addColorStop(0,shade(R.head,-.4));g.addColorStop(.4,shade(R.head,.35));g.addColorStop(1,shade(R.head,-.3));
@@ -1013,7 +1032,14 @@ $('shop1').onclick=()=>openShop('start');
 $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
 $('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
-function icon(r){return '<svg width="44" height="44" viewBox="0 0 44 44"><line x1="36" y1="42" x2="22" y2="14" stroke="'+r.handle+'" stroke-width="5" stroke-linecap="round"/><rect x="6" y="9" width="32" height="6" rx="3" fill="'+r.head+'"/>'+Array.from({length:r.id==='fork'?4:7},(_,i)=>{const n=r.id==='fork'?4:7,x=8+28*(i+.5)/n;return '<line x1="'+x+'" y1="14" x2="'+x+'" y2="22" stroke="'+r.head+'" stroke-width="2.5"/>'}).join('')+'</svg>'}
+function icon(r){
+  const handle='<line x1="36" y1="42" x2="22" y2="14" stroke="'+r.handle+'" stroke-width="5" stroke-linecap="round"/>';
+  if(r.id==='fork'){ // pitchfork: neck, rounded bridge and four long pointed tines
+    const tines=[10,17,25,32].map((x,i)=>{const lean=(i-1.5)*.9;return '<path d="M'+(x-1.4)+' 13 Q'+(x-1.2+lean*.4)+' 22 '+(x+lean-.4)+' 29 L'+(x+lean)+' 31 L'+(x+lean+.4)+' 29 Q'+(x+1.2+lean*.4)+' 22 '+(x+1.4)+' 13 Z" fill="'+r.head+'"/>'}).join('');
+    return '<svg width="44" height="44" viewBox="0 0 44 44">'+handle+'<path d="M19 7 L25 7 L24 11 L20 11 Z" fill="'+r.head+'"/><path d="M9 14 Q21 6 33 14" fill="none" stroke="'+r.head+'" stroke-width="3.2" stroke-linecap="round"/>'+tines+'</svg>';
+  }
+  return '<svg width="44" height="44" viewBox="0 0 44 44">'+handle+'<rect x="6" y="9" width="32" height="6" rx="3" fill="'+r.head+'"/>'+Array.from({length:7},(_,i)=>{const x=8+28*(i+.5)/7;return '<line x1="'+x+'" y1="14" x2="'+x+'" y2="22" stroke="'+r.head+'" stroke-width="2.5"/>'}).join('')+'</svg>';
+}
 // highest level the player has reached (level 1 at the start; clearing round 5 of a level opens the next)
 const levelReached=()=>Math.floor(save.cleared/5)+1;
 function renderShop(){
