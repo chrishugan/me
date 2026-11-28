@@ -390,7 +390,7 @@ function stroke(){
   const R=rake();
   st.anim=0;st.strokes++;
   st.v=Math.min(17,st.v+2.7*R.power); // each stroke's push (was 3.6)
-  st.stam-=1.4; // stamina per stroke
+  st.stam-=1.6; // stamina per stroke
   hideHint();
   let best=null,rock=null;
   for(const o of st.objs){
@@ -401,7 +401,7 @@ function stroke(){
   }
   if(!best)best=rock;
   const hx=W/2,hY=H*.84;
-  if(!best){st.stam-=.6;dirt(hx,hY,10);return} // raking empty ground costs 2 in total
+  if(!best){st.stam-=.9;dirt(hx,hY,10);return} // a miss (raking empty ground) costs 2.5 in total
   const z=best.w-st.dist;
   best.done=true;best.raked=true;
   if(best.k==='rock'){
