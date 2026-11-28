@@ -1,0 +1,71 @@
+# Rake Runner
+
+A first-person mobile farming runner game, intended for the iOS App Store.
+`index.html` is a complete, playable browser prototype (single file, HTML canvas, no dependencies besides Google Fonts). Treat it as the reference for gameplay and tuning when building the real app.
+
+## Goal for this project
+Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-poly cartoon 3D), keeping the gameplay rules and numbers below unless the owner asks to change them.
+
+## Core gameplay
+- First-person view: the player holds a rake. Each rake stroke pulls the player forward. Stop raking, stop moving.
+- **Swipe down or tap** = rake stroke. **Swipe left/right** = switch between 3 rows. Keyboard in prototype: ↓/space, ←/→.
+- Stroke impulse: `v = min(17, v + 3.6 * rake.power)`; speed decays by `v -= v * 1.35 * dt`.
+- Camera bobs with speed. No camera tilt when switching rows.
+- A yellow zone in front of the rake shows reach. A wider, shorter, brighter center band is the **Perfect** zone.
+  - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: z 0.75–1.25.
+  - When raking, crops in reach are preferred over rocks.
+
+## Crops, coins, stamina
+- Stamina starts at 100 and drains every second (amount depends on round). Each stroke costs 0.8 stamina.
+- Crops restore stamina: carrot +3, potato +4, pumpkin +6, golden carrot +18 (+1 extra on a Perfect).
+- Golden carrot also gives a small speed boost (+4 speed, cap 18).
+- Coins per crop:
+  - Center (Perfect) hit: always 1 coin, 30% chance of 2.
+  - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
+  - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects.
+- Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
+
+## Hazards
+- **Rocks**: raking only hits a rock if it is directly in front of the rake (z 0.8–1.15) → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
+- **Rocks/puddles when passing**: judged once, at the moment the player reaches them (z crosses 0), and only if the player is actually in that row (camera within 0.3 of the row). Swiping next to a hazard, or into its row after passing it, never triggers it. Rock = trip (−15 stamina, stop). Puddle = speed × 0.35.
+- **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
+- Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
+
+## Levels (endless)
+- Infinite levels. Each level = one farm theme with **5 rounds**, easy → hard.
+- Round goals (crops collected / crops in field) and names, same every level:
+  1. Carrot Patch — 75% — Easy
+  2. Potato Hills — 70% — Easy
+  3. Pumpkin Patch — 65% — Medium
+  4. Rocky Ridge — 60% — Hard
+  5. Final Field — 55% — Expert
+- A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
+- Scaling (L = level index from 0, rd = round index 0–4):
+  - length = 150 + rd*80 + min(150, L*10) meters
+  - hazard rate = min(0.62, 0.22 + rd*0.06 + min(0.14, L*0.012)), rising +0.06 across a round
+  - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
+  - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
+- 10 themes cycle: Sunny, Sunset, Night (stars), Rainy (rain, clouds, more puddles), Snowy (snowfall, snowy trees, white ground), Autumn (orange trees), Foggy, Blossom (pink trees), Desert Ranch, Stormy Night (night + rain).
+- After 10 levels themes repeat with a roman numeral (Sunny Farm II…) and a small twist: darker dusk sky, thicker fog, or rain added.
+- Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
+
+## Rake shop (coins)
+| Rake | Cost | Perk |
+|---|---|---|
+| Rusty Rake | free | starter, reach 2.4 |
+| Steel Rake | 150 | reach 2.9, stronger pull |
+| Golden Rake | 450 | 2× coins |
+| Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
+| Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
+
+Rakes are not level-locked; only coin price gates them.
+
+## Monetization
+- Revive: 50 coins, or watch an ad (one revive per run). No revive when failing at the gate.
+- After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
+- Shop: watch an ad for +20 coins (1-minute cooldown).
+- Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 600 for $4.99, 1,500 for $9.99.
+- In the prototype, ads are a 5-second countdown and packs are free; replace with a real ad SDK (e.g. AdMob/AppLovin rewarded ads) and StoreKit.
+
+## Save data
+Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + round), and pending 2× bonus flag. Prototype uses localStorage key `rakeRunner`.
