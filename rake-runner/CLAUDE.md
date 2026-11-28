@@ -85,7 +85,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 | Pitchfork | 1,000 | smashes rocks; 30% chance of 1 coin per smash; no coin multiplier |
 | Diamond Rake | 4,000 | 50% chance each crop counts double toward the goal; 1.5× coins |
 
-Rakes are not level-locked; only coin price gates them.
+Rakes are not level-locked; only coin price gates them. In the shop, a rake you can't afford yet shows its price in clear red text on a pale red button (not faded), so the player can see how many coins they need.
 
 ## Monetization
 - Revive: 50 coins, or watch an ad (one revive per run). No revive when failing at the gate.

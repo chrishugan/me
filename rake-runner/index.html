@@ -52,6 +52,8 @@ p{margin:6px 0 14px}
 .rk button{flex:none;min-width:84px;min-height:44px;border:3px solid var(--ink);border-radius:12px;background:var(--straw);font:16px 'Lilita One',sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 .rk button.on{background:#7ed957}
 .rk button:disabled{opacity:.45}
+.rk button.poor{opacity:1;background:#fbe3dc;color:#c8231a;border-color:#8a1a12;box-shadow:0 3px 0 #8a1a12;cursor:not-allowed}
+.rk button.poor .coin{filter:saturate(.6)}
 .lv{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.lv div{flex:1;text-align:center}.lv b{display:block;font:24px/1.1 'Lilita One',sans-serif;color:var(--barn)}.lv small{font-weight:800}
 .lvb{width:48px;height:48px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:18px;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}.lvb:disabled{opacity:.3}
 details.how summary{font-weight:800;cursor:pointer}
@@ -926,7 +928,7 @@ function renderShop(){
   $('list').innerHTML=RAKES.map(r=>{
     const own=save.owned.includes(r.id),on=save.equip===r.id;
     const label=on?'Equipped':own?'Equip':r.cost+' <i class="coin"></i>';
-    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small></div><button data-id="'+r.id+'" class="'+(on?'on':'')+'" '+(!own&&save.coins<r.cost?'disabled':'')+'>'+label+'</button></div>';
+    return '<div class="rk">'+icon(r)+'<div class="t"><b>'+r.name+'</b><small>'+r.desc+'</small></div><button data-id="'+r.id+'" class="'+(on?'on':(!own&&save.coins<r.cost?'poor':''))+'" '+(!own&&save.coins<r.cost?'disabled aria-label="'+r.cost+' coins, not enough coins yet"':'')+'>'+label+'</button></div>';
   }).join('');
 }
 $('list').addEventListener('click',e=>{
