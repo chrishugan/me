@@ -115,6 +115,7 @@ details.how summary{font-weight:800;cursor:pointer}
         <div>Keyboard: ↓ / space to rake, ← → to steer</div>
         <div><b>Endless levels:</b> each level is a new farm with 5 rounds, from easy to hard.</div>
       </details>
+      <button class="btn" id="continueBtn">▶ Continue</button>
       <div id="fields"></div>
       <button class="btn alt" id="shop1">Rake shop</button>
       <div class="note" id="best"></div>
@@ -814,9 +815,10 @@ function hud(){
   const sk=$('streak');
   if(st.streak>=3){sk.textContent=(st.streak>=5?'🔥 2× ':'')+st.streak+' Perfect streak';sk.style.opacity=1}else sk.style.opacity=0;
 }
+let lastAutosave=0;
 function loop(ts){
   const t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;
-  if(running)update(dt);
+  if(running){update(dt);if(running&&t-lastAutosave>2){lastAutosave=t;saveRun(true)}}
   else{for(const p of st.parts){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}}
   draw(t);hud();
   requestAnimationFrame(loop);
@@ -832,11 +834,11 @@ function showPause(){
   hideAll();$('pause').hidden=false;
 }
 function openMenu(){
-  if(!running)return;running=false;saveRun();showPause();
+  if(!running)return;running=false;showPause();saveRun();
 }
 // a paused round is kept (in this browser) so a page reload brings the player back to the same spot
-const runData=()=>(!running&&!$('pause').hidden&&st)?{fieldIx,st:Object.assign({},st,{rng:null,parts:[],pops:[],flyc:[]})}:null;
-function saveRun(){try{const d=runData();if(d)localStorage.setItem('rakeRunnerRun',JSON.stringify(d));else localStorage.removeItem('rakeRunnerRun')}catch(e){}}
+const runData=live=>((live&&running)||(!running&&!$('pause').hidden))&&st?{fieldIx,st:Object.assign({},st,{rng:null,parts:[],pops:[],flyc:[]})}:null;
+function saveRun(live){try{const d=runData(live);if(d)localStorage.setItem('rakeRunnerRun',JSON.stringify(d));else localStorage.removeItem('rakeRunnerRun')}catch(e){}}
 function clearRun(){try{localStorage.removeItem('rakeRunnerRun')}catch(e){}}
 function restoreRun(d){
   if(!d||!d.st||d.fieldIx==null||d.fieldIx>save.cleared)return false;
@@ -850,7 +852,7 @@ $('menuBtn').onclick=e=>{e.currentTarget.blur();openMenu()};
 $('resume').onclick=()=>{$('pause').hidden=true;clearRun();last=0;running=true};
 $('restart').onclick=()=>{bank();begin(fieldIx)};
 $('pickLevel').onclick=()=>{clearRun();bank();showFields()};
-function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
+function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;save.at=fieldIx;persist();CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
 function gameOver(gate){clearRun();
   running=false;const earned=bank();
@@ -865,6 +867,7 @@ function gameOver(gate){clearRun();
 function win(){clearRun();
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
+  save.at=fieldIx+1; // cleared: next time the player continues from the next round
   let bonus=first?f.reward:Math.round(f.reward*.2);const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
   st.coins+=bonus;const earned=bank();persist();
   $('adDouble').disabled=!!save.nextDouble;$('adDouble').textContent=save.nextDouble?'2× bonus ready for next round ✓':'📺 Watch ad: 2× bonus next round';
@@ -917,6 +920,9 @@ function roundThumb(gi){
 // test mode: open every level (up to level 100,000) so the endless levels can be previewed
 const UNLOCK_ALL=100000*5-1;
 function jumpTo(){const v=parseInt($('jumpLv').value,10);if(!v)return;viewLevel=Math.max(0,Math.min(Math.floor(save.cleared/5),v-1));renderFields()}
+// where the player picks up: the round they were on (or the next one after a clear), never past what's unlocked
+const continueAt=()=>Math.max(0,Math.min(save.cleared,save.at??save.cleared));
+$('continueBtn').onclick=()=>begin(continueAt());
 function renderFields(){
   const maxL=Math.floor(save.cleared/5);viewLevel=Math.max(0,Math.min(viewLevel,maxL));
   const th=themeAt(viewLevel);
@@ -927,6 +933,7 @@ function renderFields(){
   }
   if(maxL>=9)h='<div class="jump"><label for="jumpLv">Go to level</label><input id="jumpLv" type="number" inputmode="numeric" min="1" max="'+(maxL+1)+'" placeholder="1–'+(maxL+1)+'"><button id="jumpGo">Go</button></div>'+h;
   $('fields').innerHTML=h;
+  {const c=continueAt(),started=save.cleared>0||save.at!=null;$('continueBtn').textContent=(started?'▶ Continue · ':'▶ Play · ')+'Level '+(Math.floor(c/5)+1)+' · Round '+(c%5+1);}
   $('unlockAll').hidden=save.cleared>=UNLOCK_ALL;
   $('best').innerHTML='Bank: '+save.coins+' <i class="coin"></i> · Rounds cleared: '+save.cleared;
 }
@@ -997,7 +1004,7 @@ cv.addEventListener('pointerup',e=>{
 cv.addEventListener('pointercancel',()=>act=false);
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(running)openMenu();else if(!$('pause').hidden)$('resume').click();return}
-  if(!running){if(e.target&&e.target.id==='jumpLv'){if(e.key==='Enter'){e.preventDefault();jumpTo()}return}if(e.key==='Enter'&&!$('start').hidden&&$('shop').hidden){e.preventDefault();begin(Math.min(save.cleared,viewLevel*5))}return}
+  if(!running){if(e.target&&e.target.id==='jumpLv'){if(e.key==='Enter'){e.preventDefault();jumpTo()}return}if(e.key==='Enter'&&!$('start').hidden&&$('shop').hidden){e.preventDefault();begin(continueAt())}return}
   if(e.key==='ArrowDown'||e.key===' '||e.key==='s'){e.preventDefault();stroke()}
   else if(e.key==='ArrowLeft'||e.key==='a')steer(-1);
   else if(e.key==='ArrowRight'||e.key==='d')steer(1);
@@ -1005,7 +1012,7 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 
 $('unlockAll').onclick=()=>{save.cleared=Math.max(save.cleared,UNLOCK_ALL);persist();renderFields()};
-viewLevel=Math.min(Math.floor(save.cleared/5),Math.floor(fieldIx/5));fieldIx=Math.min(save.cleared,fieldIx);renderFields();spawn();
+fieldIx=continueAt();viewLevel=Math.floor(fieldIx/5);renderFields();spawn();
 // boot: restore a paused round if there is one (from a live app update, or from this browser's saved copy)
 function startGame(data){
   let run=data&&data.run;

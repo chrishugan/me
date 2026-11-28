@@ -107,4 +107,7 @@ Rakes are not level-locked; only coin price gates them. In the shop, a rake you 
 - In the prototype, ads are a 5-second countdown and packs are free; replace with a real ad SDK (e.g. AdMob/AppLovin rewarded ads) and StoreKit.
 
 ## Save data
-Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + round), and pending 2× bonus flag. Prototype uses localStorage key `rakeRunner`.
+Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + round), pending 2× bonus flag, and `at` (the round to continue from). Prototype uses localStorage key `rakeRunner`; an in-progress round is kept under `rakeRunnerRun`.
+- Progress is never lost by leaving: a round in progress is autosaved every 2 s and on leaving/pausing, and comes back on the pause menu (Resume continues from the same spot, crops, stamina and coins).
+- After clearing a round, `at` moves to the next round. The start screen's big "▶ Continue · Level N · Round R" button (or Enter) picks up there, and the level picker opens on that level.
+- Only failing (out of stamina, or reaching the gate without enough crops) restarts a round; even then `at` stays on that round so Continue retries it.
