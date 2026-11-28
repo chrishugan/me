@@ -55,6 +55,7 @@ p{margin:6px 0 14px}
 .rk button.poor{opacity:1;background:#fbe3dc;color:#c8231a;border-color:#8a1a12;box-shadow:0 3px 0 #8a1a12;cursor:not-allowed}
 .rk button.poor .coin{filter:saturate(.6)}
 .lv{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.lv div{flex:1;text-align:center}.lv b{display:block;font:24px/1.1 'Lilita One',sans-serif;color:var(--barn)}.lv small{font-weight:800}
+.prog-in{display:block;height:6px;background:rgba(42,26,14,.2);border-radius:99px;margin:3px 0 2px;overflow:hidden}.prog-in i{display:block;height:100%;background:var(--barn);border-radius:99px}
 .jump{display:flex;gap:8px;align-items:center;justify-content:center;margin:4px 0 8px}.jump label{font-weight:800;font-size:14px}.jump input{width:96px;min-height:40px;border:3px solid var(--ink);border-radius:10px;padding:0 8px;font:16px Nunito,sans-serif;font-weight:800}.jump button{min-height:40px;padding:0 14px;border:3px solid var(--ink);border-radius:10px;background:var(--straw);font:16px 'Lilita One',sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 .lvb{width:48px;height:48px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:18px;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}.lvb:disabled{opacity:.3}
 details.how summary{font-weight:800;cursor:pointer}
@@ -830,7 +831,7 @@ function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style
 const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause'])$(id).hidden=true};
 // in-game menu: pause, then resume, restart, or jump to any unlocked level
 function showPause(){
-  $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round;
+  $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round+' · '+Math.floor(st.dist)+' / '+st.len+' m';
   hideAll();$('pause').hidden=false;
 }
 function openMenu(){
@@ -847,11 +848,11 @@ function restoreRun(d){
 }
 // auto-pause when the player leaves the app or switches tabs
 document.addEventListener('visibilitychange',()=>{if(document.hidden)openMenu()});
-window.addEventListener('pagehide',()=>{if(running)openMenu();else saveRun()});
+window.addEventListener('pagehide',()=>{if(running)openMenu()}); // a round already saved (paused or left from the level list) is kept as is
 $('menuBtn').onclick=e=>{e.currentTarget.blur();openMenu()};
 $('resume').onclick=()=>{$('pause').hidden=true;clearRun();last=0;running=true};
 $('restart').onclick=()=>{bank();begin(fieldIx)};
-$('pickLevel').onclick=()=>{clearRun();bank();showFields()};
+$('pickLevel').onclick=()=>{bank();saveRun();showFields()};
 function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;save.at=fieldIx;persist();CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
 function gameOver(gate){clearRun();
@@ -920,25 +921,28 @@ function roundThumb(gi){
 // test mode: open every level (up to level 100,000) so the endless levels can be previewed
 const UNLOCK_ALL=100000*5-1;
 function jumpTo(){const v=parseInt($('jumpLv').value,10);if(!v)return;viewLevel=Math.max(0,Math.min(Math.floor(save.cleared/5),v-1));renderFields()}
+function savedRun(){try{const r=JSON.parse(localStorage.getItem('rakeRunnerRun')||'null');return r&&r.st&&r.fieldIx!=null?r:null}catch(e){return null}}
+function resumeSaved(r){if(restoreRun(r)){$('resume').click()}}
 // where the player picks up: the round they were on (or the next one after a clear), never past what's unlocked
 const continueAt=()=>Math.max(0,Math.min(save.cleared,save.at??save.cleared));
-$('continueBtn').onclick=()=>begin(continueAt());
+$('continueBtn').onclick=()=>{const r=savedRun();if(r&&r.fieldIx===continueAt())resumeSaved(r);else begin(continueAt())};
 function renderFields(){
+  const run=savedRun();
   const maxL=Math.floor(save.cleared/5);viewLevel=Math.max(0,Math.min(viewLevel,maxL));
   const th=themeAt(viewLevel);
   let h='<div class="lv"><button class="lvb" data-d="-1" '+(viewLevel<=0?'disabled':'')+' aria-label="Previous level">◀</button><div><b>Level '+(viewLevel+1)+'</b><small>'+th.name+'</small></div><button class="lvb" data-d="1" '+(viewLevel>=maxL?'disabled':'')+' aria-label="Next level">▶</button></div>';
   for(let i=0;i<5;i++){
     const gi=viewLevel*5+i,f=fieldAt(gi),lock=gi>save.cleared,done=gi<save.cleared;
-    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><img src="'+roundThumb(gi)+'" alt=""><span><b>Round '+(i+1)+'</b><small>'+f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag+'</small></span><em>'+(lock?'🔒':done?'✓ Cleared':'Play ▶')+'</em></button>';
+    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><img src="'+roundThumb(gi)+'" alt=""><span><b>Round '+(i+1)+'</b><small>'+(run&&run.fieldIx===gi?'<span class="prog-in"><i style="width:'+Math.min(100,100*run.st.dist/run.st.len)+'%"></i></span>'+Math.floor(run.st.dist)+' / '+run.st.len+' m · '+run.st.crops+(run.st.crops===1?' crop':' crops'):f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag)+'</small></span><em>'+(lock?'🔒':run&&run.fieldIx===gi?'Resume ▶':done?'✓ Cleared':'Play ▶')+'</em></button>';
   }
   if(maxL>=9)h='<div class="jump"><label for="jumpLv">Go to level</label><input id="jumpLv" type="number" inputmode="numeric" min="1" max="'+(maxL+1)+'" placeholder="1–'+(maxL+1)+'"><button id="jumpGo">Go</button></div>'+h;
   $('fields').innerHTML=h;
-  {const c=continueAt(),started=save.cleared>0||save.at!=null;$('continueBtn').textContent=(started?'▶ Continue · ':'▶ Play · ')+'Level '+(Math.floor(c/5)+1)+' · Round '+(c%5+1);}
+  {const c=continueAt(),started=save.cleared>0||save.at!=null;$('continueBtn').textContent=(started?'▶ Continue · ':'▶ Play · ')+'Level '+(Math.floor(c/5)+1)+' · Round '+(c%5+1)+(run&&run.fieldIx===c?' · '+Math.floor(run.st.dist)+' m':'');}
   $('unlockAll').hidden=save.cleared>=UNLOCK_ALL;
   $('best').innerHTML='Bank: '+save.coins+' <i class="coin"></i> · Rounds cleared: '+save.cleared;
 }
 function showFields(){hideAll();viewLevel=Math.floor(fieldIx/5);renderFields();$('start').hidden=false}
-$('fields').addEventListener('click',e=>{if(e.target.closest('#jumpGo')){jumpTo();return}const v=e.target.closest('.lvb');if(v&&!v.disabled){viewLevel+=+v.dataset.d;renderFields();return}const b=e.target.closest('.fl');if(b&&!b.disabled)begin(+b.dataset.f)});
+$('fields').addEventListener('click',e=>{if(e.target.closest('#jumpGo')){jumpTo();return}const v=e.target.closest('.lvb');if(v&&!v.disabled){viewLevel+=+v.dataset.d;renderFields();return}const b=e.target.closest('.fl');if(b&&!b.disabled){const r=savedRun(),gi=+b.dataset.f;if(r&&r.fieldIx===gi)resumeSaved(r);else begin(gi)}});
 $('again').onclick=()=>begin();
 $('next').onclick=()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1);
 // new level: start round 1 right away and show the level number and farm name over the field for 3 s
