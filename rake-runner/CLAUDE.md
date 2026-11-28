@@ -39,7 +39,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   3. Pumpkin Patch — 65% — Medium
   4. Rocky Ridge — 60% — Hard
   5. Final Field — 55% — Expert
-- After clearing round 5, the **Next level** button starts round 1 of the next level right away and shows text over the field for 3 s (then fades): "Now entering", "Level N", the farm name (e.g. Sunset Farm) and "Round 1 · Carrot Patch". No separate screen.
+- After clearing round 5, the **Next level** button starts round 1 of the next level right away and shows text over the field for 3 s (then fades): "Now entering", "Level N", the farm name (e.g. Autumn Orchard) and "Round 1 · Carrot Patch". No separate screen.
 - A round is cleared by reaching the checkered finish gate with enough crops. Running out of stamina or arriving short of crops = fail.
 - Scaling (L = level index from 0, rd = round index 0–4):
   - length = 105 + rd*50 + min(100, L*7) meters (105 m for level 1 round 1, up to 405 m late in the game)
@@ -48,8 +48,8 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
-- 10 themes cycle in this order, mixing bright and dark farms so the gloomy ones (Rainy, Night, Foggy, Stormy) are never back to back: Sunny, Autumn (orange trees), Rainy (rain, clouds, more puddles), Desert Ranch, Night (stars), Snowy (snowfall, snowy trees, white ground), Blossom (pink trees), Foggy, Sunset, Stormy Night (night + rain). Theme order does not affect crop counts or difficulty, which depend only on level and round number.
-- After 10 levels themes repeat with a roman numeral (Sunny Farm II…) and a small twist: darker dusk sky, thicker fog, or rain added.
+- 10 themes cycle in this order, mixing bright and dark settings so the gloomy ones (Rainy, Moonlit, Foggy, Stormy) are never back to back: Sunny Fields, Autumn Orchard (orange trees), Rainy Meadow (rain, clouds, more puddles), Desert Ranch, Moonlit Pasture (night, stars), Snowy Acres (snowfall, snowy trees, white ground), Blossom Grove (pink trees), Foggy Hollow, Sunset Valley, Stormy Night (night + rain). Theme order and names do not affect crop counts or difficulty, which depend only on level and round number.
+- After 10 levels themes repeat with a roman numeral (Sunny Fields II…) and a small twist: darker dusk sky, thicker fog, or rain added.
 - Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
 
 ## In-game menu
