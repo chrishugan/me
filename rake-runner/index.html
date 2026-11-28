@@ -870,9 +870,11 @@ function hud(){
   const sk=$('streak');
   if(st.streak>=3){sk.textContent=(st.streak>=5?'🔥 2× ':'')+st.streak+' Perfect streak';sk.style.opacity=1}else sk.style.opacity=0;
 }
+let lastAutosave=0;
 function loop(ts){
   const t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;
-  if(running)update(dt);
+  // autosave the round every 2 s while playing, so even a force-closed app comes back to the same metre
+  if(running){update(dt);if(running&&t-lastAutosave>2){lastAutosave=t;saveRun(true)}}
   else{for(const p of st.parts){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}}
   draw(t);hud();
   requestAnimationFrame(loop);
@@ -1085,12 +1087,10 @@ document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{
 
 fieldIx=continueAt();viewLevel=Math.floor(fieldIx/5);renderFields();spawn();
 // boot: restore a paused round if there is one (from a live app update, or from this browser's saved copy)
-// A fresh start of the app (it was fully closed) drops the unfinished round: the player starts that same round
-// again from 0 m (Continue still points at it). Leaving the app without closing it, or opening the level list,
-// keeps the round paused at its exact metre. data.run is only set by a live page update, which is not a close.
+// Progress is always kept: a round in progress comes back at the exact metre, even after the app was fully closed.
 function startGame(data){
-  const run=data&&data.run;
-  clearRun();
+  let run=data&&data.run;
+  if(!run)run=savedRun(); // the round in progress when the app was last closed
   if(run&&!restoreRun(run))clearRun();
   renderFields();
   requestAnimationFrame(loop);
