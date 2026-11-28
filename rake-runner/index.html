@@ -57,7 +57,7 @@ p{margin:6px 0 14px}
 details.how summary{font-weight:800;cursor:pointer}
 .fl{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:8px 0;padding:8px 12px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:var(--straw);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .fl:disabled{background:#e6dcc4;opacity:.6;cursor:default}
-.fl i{flex:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--ink)}
+.fl img{flex:none;width:52px;height:52px;border-radius:10px;border:2px solid var(--ink);object-fit:cover;background:#2a1a0e}
 .fl span{flex:1}.fl b{font:19px 'Lilita One',sans-serif;display:block}.fl small{font-size:13px}
 .fl em{font-style:normal;font-weight:800;white-space:nowrap}
 .prog{position:absolute;top:44px;left:12px;right:12px;height:8px;background:rgba(42,26,14,.5);border-radius:99px;pointer-events:none}
@@ -301,7 +301,7 @@ const persist=()=>{try{localStorage.setItem('rakeRunner',JSON.stringify(save))}c
 const rake=()=>RAKES.find(r=>r.id===save.equip)||RAKES[0];
 
 const $=id=>document.getElementById(id);
-const cv=$('c'),ctx=cv.getContext('2d'),wrap=$('wrap');
+const cv=$('c'),wrap=$('wrap');let ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const resize=()=>{DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)};
 const ro=new ResizeObserver(resize);ro.observe(wrap);resize();
@@ -827,13 +827,32 @@ function win(){clearRun();
   $('win').hidden=false;
 }
 let viewLevel=0;
+// little preview of a round for the level picker: the real scene for that level, with the round's crop up front
+const thumbCache={};
+function roundThumb(gi){
+  if(thumbCache[gi])return thumbCache[gi];
+  const keep={ctx,W,H,CUR,st,shake};
+  const c=document.createElement('canvas');c.width=180;c.height=300;
+  let url='';
+  try{
+    ctx=c.getContext('2d');W=180;H=300;CUR=fieldAt(gi);shake=0;
+    st={dist:6,v:0,lane:9,camX:0,stam:100,objs:[],coins:0,crops:0,streak:0,strokes:0,anim:-1,parts:[],pops:[],len:CUR.len,total:0,flyc:[]};
+    sky();ground();scenery(0);
+    const k=CUR.kinds[0];crop(k,px(0,1.6),py(1.6),sc(1.6),0,1);crop('rock',px(1,4),py(4),sc(4),0,2);
+    fog();weather(0);
+    const o=document.createElement('canvas');o.width=104;o.height=104;o.getContext('2d').drawImage(c,0,30,180,180,0,0,104,104);
+    url=o.toDataURL('image/png');
+  }catch(e){}
+  ({ctx,W,H,CUR,st,shake}=keep);
+  return thumbCache[gi]=url;
+}
 function renderFields(){
   const maxL=Math.floor(save.cleared/5);viewLevel=Math.max(0,Math.min(viewLevel,maxL));
   const th=themeAt(viewLevel);
   let h='<div class="lv"><button class="lvb" data-d="-1" '+(viewLevel<=0?'disabled':'')+' aria-label="Previous level">◀</button><div><b>Level '+(viewLevel+1)+'</b><small>'+th.name+'</small></div><button class="lvb" data-d="1" '+(viewLevel>=maxL?'disabled':'')+' aria-label="Next level">▶</button></div>';
   for(let i=0;i<5;i++){
     const gi=viewLevel*5+i,f=fieldAt(gi),lock=gi>save.cleared,done=gi<save.cleared;
-    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><i style="background:linear-gradient('+f.sky[0]+' 50%,'+f.soil[0]+' 50%)"></i><span><b>Round '+(i+1)+'</b><small>'+f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag+'</small></span><em>'+(lock?'🔒':done?'✓ Cleared':'Play ▶')+'</em></button>';
+    h+='<button class="fl" data-f="'+gi+'" '+(lock?'disabled':'')+'><img src="'+roundThumb(gi)+'" alt=""><span><b>Round '+(i+1)+'</b><small>'+f.len+' m · collect '+Math.round(f.need*100)+'% · '+f.tag+'</small></span><em>'+(lock?'🔒':done?'✓ Cleared':'Play ▶')+'</em></button>';
   }
   $('fields').innerHTML=h;
   $('best').innerHTML='Bank: '+save.coins+' <i class="coin"></i> · Rounds cleared: '+save.cleared;

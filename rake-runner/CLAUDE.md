@@ -70,6 +70,9 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   They stack the same way (one more each visit, then start over). Twists change only the look and the rock/puddle mix, never crop counts or the hazard rate, while the level number keeps counting up forever (Level 11, Level 12, … Level 100, …). Difficulty and crop counts keep following the level number.
 - Scenery: fences along the field, trees and side props (hay bales, umbrellas, gumdrops, boulders, jack-o'-lanterns, crystals depending on world), distance fog. No barn/house.
 
+## Level picker
+- Shows ◀ Level N · world name ▶, then the 5 rounds. Each round has a small preview picture of that level's actual scene (its world plus any repeat effects), drawn by the game's own renderer.
+
 ## In-game menu
 - A **☰ Menu** button sits top-right during play (Esc on keyboard). It pauses the run and offers Resume, Restart round, and Choose level (the level/round picker, where any unlocked level can be played). Leaving a round banks the coins earned so far. The game also auto-pauses when the player leaves the app or switches tabs. A paused round is saved, so after a reload the player is back on the pause menu and Resume continues from the same spot (same distance, crops, stamina and coins).
 
