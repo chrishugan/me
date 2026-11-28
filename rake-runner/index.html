@@ -212,7 +212,7 @@ function themeAt(L){
 function fieldAt(gi){
   const L=Math.floor(gi/5),rd=gi%5,th=themeAt(L),R=ROUNDS[rd];
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,
-    len:150+rd*80+Math.min(150,L*10),
+    len:90+rd*45+Math.min(90,L*6),
     hz:Math.min(.62,.22+rd*.06+Math.min(.14,L*.012)),
     drain:3.0+rd*.4+Math.min(1.2,L*.07),
     need:[.75,.70,.65,.60,.55][rd],
