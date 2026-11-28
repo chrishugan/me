@@ -48,7 +48,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
-- 10 themes cycle: Sunny, Sunset, Night (stars), Rainy (rain, clouds, more puddles), Snowy (snowfall, snowy trees, white ground), Autumn (orange trees), Foggy, Blossom (pink trees), Desert Ranch, Stormy Night (night + rain).
+- 10 themes cycle in this order, mixing bright and dark farms so the gloomy ones (Rainy, Night, Foggy, Stormy) are never back to back: Sunny, Autumn (orange trees), Rainy (rain, clouds, more puddles), Desert Ranch, Night (stars), Snowy (snowfall, snowy trees, white ground), Blossom (pink trees), Foggy, Sunset, Stormy Night (night + rain). Theme order does not affect crop counts or difficulty, which depend only on level and round number.
 - After 10 levels themes repeat with a roman numeral (Sunny Farm II…) and a small twist: darker dusk sky, thicker fog, or rain added.
 - Scenery: fences along the field, trees and hay bales on the sides, distance fog. No barn/house.
 
