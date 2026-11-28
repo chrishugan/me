@@ -44,7 +44,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Scaling (L = level index from 0, rd = round index 0–4):
   - length = 105 + rd*50 + min(100, L*7) meters (105 m for level 1 round 1, up to 405 m late in the game)
   - hazard rate = min(0.62, 0.22 + rd*0.06 + min(0.14, L*0.012)), rising +0.06 across a round
-  - crops in the field = max(15, 30 − (L*5 + rd)), i.e. one fewer crop for every round you progress (level 1: 30/29/28/27/26, level 2: 25…21, level 3: 20…16, then 15 from level 4 round 1 on)
+  - crops in the field = max(10, 20 + rd*10 − L): +10 per round within a level, and every round has 1 fewer crop each new level (level 1: 20/30/40/50/60, level 2: 19/29/39/49/59, level 3: 18/28/38/48/58, …)
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
   - stamina drain/sec = 3.0 + rd*0.4 + min(1.2, L*0.07)
   - clear bonus = [20,30,45,65,100][rd] × (1 + L*0.15); replays pay 20%
