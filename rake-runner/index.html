@@ -108,7 +108,7 @@ details.how summary{font-weight:800;cursor:pointer}
 
   <div class="ov" id="start">
     <div class="card">
-      <h1>Rake Runner</h1>
+      <h1 id="title">Rake Runner</h1>
       <p>Every stroke of the rake pulls you forward. Stop raking, stop moving.</p>
       <button class="btn alt" id="shop1">Rake shop</button>
       <button class="btn" id="continueBtn">▶ Continue</button>
@@ -976,6 +976,9 @@ function roundThumb(gi){
   if(t.tint){g.fillStyle=t.tint;g.fillRect(0,0,N,N)}
   return thumbCache[L]=c.toDataURL('image/png');
 }
+// hidden owner shortcut (prototype only, remove before release): tap the title 5 times within 2 seconds to unlock levels 1-100,000
+{let taps=[];$('title').addEventListener('click',()=>{const now=Date.now();taps=taps.filter(t=>now-t<2000);taps.push(now);
+  if(taps.length>=5){taps=[];save.cleared=Math.max(save.cleared,100000*5-1);persist();renderFields();const n=document.querySelector('#start .note');if(n){n.textContent='All levels unlocked (1–100,000). Use "Go to level" to jump.'}}})}
 function jumpTo(){const v=parseInt($('jumpLv').value,10);if(!v)return;viewLevel=Math.max(0,Math.min(Math.floor(save.cleared/5),v-1));renderFields()}
 function savedRun(){try{const r=JSON.parse(localStorage.getItem('rakeRunnerRun')||'null');return r&&r.st&&r.fieldIx!=null?r:null}catch(e){return null}}
 function resumeSaved(r){if(restoreRun(r)){$('resume').click()}}

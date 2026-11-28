@@ -113,6 +113,7 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 - Replace `Platform.showRewardedAd` with a real rewarded-video SDK (AdMob, AppLovin, …); only call the reward after the ad was actually watched. Add an App Tracking Transparency prompt if the SDK tracks.
 - Replace `Platform.buyCoins` with StoreKit consumable products (coins_100 $0.99, coins_700 $4.99, coins_1500 $8.99, coins_4000 $18.99); only add coins after Apple confirms the purchase, and restore nothing (consumables).
 - The test-mode buttons and the demo notes are already removed from the prototype.
+- Remove the hidden owner shortcut (tap the title 5 times within 2 s to unlock levels 1–100,000).
 - Remove the one-time owner gift in `index.html` (the `giftFD` block that adds the Pitchfork and Diamond Rake once).
 
 ## Save data
