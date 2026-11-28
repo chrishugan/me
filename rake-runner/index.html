@@ -402,7 +402,7 @@ function coinAt(x,y,r,spin){const w=Math.max(.15,Math.abs(Math.cos(spin||0)));ct
 function dirt(x,y,n,col){for(let i=0;i<n;i++)st.parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*320-60,life:.7+Math.random()*.4,c:col||(Math.random()<.5?'#5a3518':'#7a4a26'),r:2+Math.random()*4})}
 
 // Perfect zone: a band in the middle of the rake's reach (0.6 to rake.reach), so it sits centred in the yellow zone
-const perfectZone=R=>{const c=(0.6+R.reach)/2;return [c-.28,c+.28]};
+const perfectZone=R=>{const c=(0.6+RAKES[0].reach)/2;return [c-.28,c+.28]}; // every rake uses the Rusty Rake's band (1.22-1.78 m), same size and place
 function stroke(){
   if(!running)return;
   const R=rake();
