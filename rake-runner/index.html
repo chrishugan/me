@@ -452,6 +452,7 @@ function stroke(){
   else if(perfect){st.v=Math.min(17,st.v+PERFECT_BOOST)} // Perfect hits: +3
   st.stam=Math.min(100,st.stam+food);
   pop('+'+food+' ⚡',hx+W*.2,H*.5,'#c5f06b');
+  if(perfect&&gain<=0)pop('Perfect!',hx,H*.56); // always show Perfect, even with no coin
   if(gain>0){pop((perfect?'Perfect! ':'')+'+'+gain,hx,H*.56,null,true);for(let i=0;i<Math.min(gain,5);i++)st.flyc.push({x:hx+(Math.random()-.5)*40,y:H*.62,t:-i*.06})}
   dirt(hx,hY,16);
   best.fly={x:px(best.lane,z),y:py(z),vy:-520,t:0};
