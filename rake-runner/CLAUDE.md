@@ -11,7 +11,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - **Swipe down or tap** = rake stroke. **Swipe left/right** = switch between 3 rows. Keyboard in prototype: ↓/space, ←/→.
 - Stroke impulse: `v = min(17, v + 2.7 * rake.power)` (was 3.6; each stroke moves you about 2 m instead of 2.7 m); speed decays by `v -= v * 1.35 * dt`.
 - Camera bobs with speed. No camera tilt when switching rows.
-- Top-left corner while playing, under the crops-needed pill: the world name with its repeat numeral (e.g. "Tropical Beach II") and "Level N · Round N" underneath, on every level and round. The Perfect streak text sits just below it.
+- Top-left corner while playing, under the crops-needed pill: the world name without its repeat numeral (e.g. "Tropical Beach", even on Tropical Beach II; the numeral only shows in menus) and "Level N · Round N" underneath, on every level and round. The Perfect streak text sits just below it.
 - A yellow zone in front of the rake shows reach. A wider, shorter, brighter center band is the **Perfect** zone.
   - Pickup zone: z from 0.6 to `rake.reach`. Perfect zone: the same for every rake, the Rusty Rake's band: 1.22–1.78 m ahead (0.56 deep). Rakes with a longer reach can still pick up crops further away, but Perfects, rock CLANGs and hazard hits all use this one band.
   - When raking, crops in reach are preferred over rocks, and a crop inside the Perfect band (1.20–1.90 m, a little extra room at the far edge because crops are drawn standing up) is always raked first, so a crop in the band is always a Perfect hit, with every rake.
