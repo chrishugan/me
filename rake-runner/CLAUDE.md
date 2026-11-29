@@ -30,7 +30,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Hazards
 - **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15 stamina, stop, and −5 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
+- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15 stamina, stop, and −7 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
