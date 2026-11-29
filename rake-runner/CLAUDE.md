@@ -106,6 +106,7 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 
 ## Monetization
 - Revive: when you run out of stamina you're always offered one chance to keep going per round: watch an ad, or spend 75 coins. No revive when failing at the gate.
+- Finish ad: if you reach the finish gate without enough crops, a "📺 Watch ad to finish" button clears the round anyway (full clear bonus, unlocks the next round, coins raked that round are kept). Offered every time you reach the gate short.
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.

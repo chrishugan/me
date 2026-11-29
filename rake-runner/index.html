@@ -138,6 +138,7 @@ details.how summary{font-weight:800;cursor:pointer}
         <div><b id="oCrops">0</b><small>crops</small></div>
       </div>
       <p id="oLeft"></p>
+      <button class="btn ad" id="adFinish">📺 Watch ad to finish</button>
       <button class="btn ad" id="adRevive">📺 Watch ad to revive</button>
       <button class="btn red" id="revive">Keep farming (75 <i class="coin"></i>)</button>
       <button class="btn" id="again">Retry level</button>
@@ -925,6 +926,7 @@ function gameOver(gate){clearRun();
   // the chance to keep going (ad or 75 coins), once per round
   const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
   $('revive').hidden=!offer;$('adRevive').hidden=!offer;
+  st.gateCoins=gate?earned:0;st.atGate=gate;$('adFinish').hidden=!gate; // reached the gate short of crops: watch an ad to clear the round anyway
   $('revive').disabled=save.coins<REVIVE_COST;
   $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
@@ -940,7 +942,7 @@ function win(){clearRun();
   st.coins+=bonus;const earned=bank();persist();
   $('adDouble').disabled=!!save.nextDouble;$('adDouble').textContent=save.nextDouble?'2× bonus ready for next round ✓':'📺 Watch ad: 2× bonus next round';
   $('wTitle').textContent='Round '+f.round+' cleared!';
-  $('wCrops').textContent=st.crops+'/'+st.total;$('wCoins').textContent=earned-bonus;$('wBonus').textContent='+'+bonus+(dbl?' (2×)':first?'':' (replay)');
+  $('wCrops').textContent=st.crops+'/'+st.total;$('wCoins').textContent=earned-bonus+(st.gateCoins||0);$('wBonus').textContent='+'+bonus+(dbl?' (2×)':first?'':' (replay)');
   const nx=fieldAt(fieldIx+1);
   $('wNext').textContent=f.round===5?('Level '+f.level+' complete! '+(first?'Unlocked':'Next')+': Level '+nx.level+' · '+nx.theme):((first?'Unlocked: ':'Up next: ')+'Round '+nx.round);
   $('next').textContent=f.round===5?'Next level':'Next round';
@@ -1033,6 +1035,7 @@ $('revive').onclick=()=>{
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
 let adLast=-1e9;
 const playAd=cb=>Platform.showRewardedAd(cb);
+$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;$('over').hidden=true;win()})};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
 $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'})};
 $('adCoins').onclick=()=>{
