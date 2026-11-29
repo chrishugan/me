@@ -310,7 +310,7 @@ function fieldAt(gi){
     hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
     drain:3.0+rd*.4, // stamina drain is the same on every level (it only changes by round)
     need:needCount/crops,needCount,
-    reward:Math.round([20,30,45,65,100][rd]*(1+L*.15)),
+    reward:Math.round([20,30,45,65,100][rd]*.6*(1+L*.15)), // clear bonus is 40% less than the original [20,30,45,65,100]
     soil:[th.soil,th.soil,th.soil]});
 }
 let save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0};
