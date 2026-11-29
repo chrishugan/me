@@ -930,11 +930,16 @@ function gameOver(gate){clearRun();
   const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
   $('revive').hidden=!offer;$('adRevive').hidden=!offer;
   const close=gate&&st.crops>=Math.ceil(needed()*.9); // finish ad only when you had at least 90% of the crops needed
-  st.gateCoins=gate?earned:0;st.atGate=close;$('adFinish').hidden=!close; // watch an ad to unlock the next round anyway (no clear bonus)
+  st.gateCoins=gate?earned:0;const fUsed=finishAdsUsed(),fLeft=fUsed<FINISH_ADS_PER_DAY;st.atGate=close&&fLeft;$('adFinish').hidden=!close;$('adFinish').disabled=!fLeft;
+  $('adFinish').textContent=fLeft?'📺 Watch ad to finish ('+(fUsed+1)+' of '+FINISH_ADS_PER_DAY+' today)':'3 of 3 finish ads used today'; // watch an ad to unlock the next round anyway (no clear bonus)
   $('revive').disabled=save.coins<REVIVE_COST;
   $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
 }
+// finish ads (pass a round you were 90%+ through): 3 per day, counted by the device's local date
+const FINISH_ADS_PER_DAY=3;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const finishAdsUsed=()=>save.finishDay===today()?(save.finishAds||0):0;
 function win(adFinish){clearRun();
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
@@ -1039,7 +1044,7 @@ $('revive').onclick=()=>{
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
 let adLast=-1e9;
 const playAd=cb=>Platform.showRewardedAd(cb);
-$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;$('over').hidden=true;win(true)})};
+$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
 $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'})};
 $('adCoins').onclick=()=>{
