@@ -289,7 +289,7 @@ const HAZ_HALF=.05; // tiny allowance so a rock/puddle whose centre touches the 
 const FORK_LAST=.07; // with the Pitchfork, a rock you haven't raked trips you only in this last stretch of the band (m)
 const FORK_ROCK_EXTRA=1.3; // the Pitchfork reaches this much further for rocks, so you can smash them in time
 const PERFECT_BOOST=3; // extra speed from a Perfect hit (golden carrot gives 5, or 6 when raked Perfect)
-const TRIP_COINS=7; // coins lost when you trip on a rock
+const TRIP_COINS=4; // coins lost when you trip on a rock
 const IDLE_DRAIN=1; // stamina per second while standing still
 // levels 1 and 2 have fewer rocks and puddles (80% / 90%) and about twice as many golden carrots, so new players can learn
 const earlyEase=L=>L===0?.8:L===1?.9:1;
@@ -926,23 +926,24 @@ function gameOver(gate){clearRun();
   // the chance to keep going (ad or 75 coins), once per round
   const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
   $('revive').hidden=!offer;$('adRevive').hidden=!offer;
-  st.gateCoins=gate?earned:0;st.atGate=gate;$('adFinish').hidden=!gate; // reached the gate short of crops: watch an ad to clear the round anyway
+  const close=gate&&st.crops>=Math.ceil(needed()*.9); // finish ad only when you had at least 90% of the crops needed
+  st.gateCoins=gate?earned:0;st.atGate=close;$('adFinish').hidden=!close; // watch an ad to unlock the next round anyway (no clear bonus)
   $('revive').disabled=save.coins<REVIVE_COST;
   $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
 }
-function win(){clearRun();
+function win(adFinish){clearRun();
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   save.at=fieldIx+1; // cleared: next time the player continues from the next round
-  let bonus=first?f.reward:Math.round(f.reward*.2);
+  let bonus=adFinish?0:first?f.reward:Math.round(f.reward*.2); // finished with an ad: next round unlocks, but no clear bonus
   // Golden Rake: 1.25× on the clear bonus too
   if(rake().allCoins){const rb=bonus*rake().mult;bonus=Math.floor(rb)+(Math.random()<rb%1?1:0)}
-  const dbl=!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
+  const dbl=!adFinish&&!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}
   st.coins+=bonus;const earned=bank();persist();
   $('adDouble').disabled=!!save.nextDouble;$('adDouble').textContent=save.nextDouble?'2× bonus ready for next round ✓':'📺 Watch ad: 2× bonus next round';
   $('wTitle').textContent='Round '+f.round+' cleared!';
-  $('wCrops').textContent=st.crops+'/'+st.total;$('wCoins').textContent=earned-bonus+(st.gateCoins||0);$('wBonus').textContent='+'+bonus+(dbl?' (2×)':first?'':' (replay)');
+  $('wCrops').textContent=st.crops+'/'+st.total;$('wCoins').textContent=earned-bonus+(st.gateCoins||0);$('wBonus').textContent=adFinish?'0':'+'+bonus+(dbl?' (2×)':first?'':' (replay)');
   const nx=fieldAt(fieldIx+1);
   $('wNext').textContent=f.round===5?('Level '+f.level+' complete! '+(first?'Unlocked':'Next')+': Level '+nx.level+' · '+nx.theme):((first?'Unlocked: ':'Up next: ')+'Round '+nx.round);
   $('next').textContent=f.round===5?'Next level':'Next round';
@@ -1035,7 +1036,7 @@ $('revive').onclick=()=>{
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
 let adLast=-1e9;
 const playAd=cb=>Platform.showRewardedAd(cb);
-$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;$('over').hidden=true;win()})};
+$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;$('over').hidden=true;win(true)})};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
 $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'})};
 $('adCoins').onclick=()=>{

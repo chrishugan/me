@@ -30,7 +30,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 
 ## Hazards
 - **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15 stamina, stop, and −7 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
+- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15 stamina, stop, and −4 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
@@ -106,7 +106,7 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 
 ## Monetization
 - Revive: when you run out of stamina you're always offered one chance to keep going per round: watch an ad, or spend 75 coins. No revive when failing at the gate.
-- Finish ad: if you reach the finish gate without enough crops, a "📺 Watch ad to finish" button clears the round anyway (full clear bonus, unlocks the next round, coins raked that round are kept). Offered every time you reach the gate short.
+- Finish ad: if you reach the finish gate with at least 90% of the crops needed (but not all), a "📺 Watch ad to finish" button unlocks the next round anyway. No clear bonus, and a saved 2× bonus is not used up; coins raked that round are kept. Below 90% there is no finish ad.
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
