@@ -439,7 +439,7 @@ function stroke(){
   }
   const [p0,p1]=perfectZone(R);
   const perfect=inBand(z)||(R.auto&&st.strokes%10===0);
-  st.streak=perfect?st.streak+1:0;
+  st.streak=perfect?st.streak+1:st.streak; // every Perfect adds 1; an off-center rake just doesn't count (only a rock hit, a trip or a crop you let pass in your row resets it)
   const bonus=st.streak>=5?2:1;
   const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.2?(Math.random()<.2?2:1):0):(Math.random()<.12?1:0)); // golden carrots always pay at least 1 coin // Perfect: 20% chance of a coin (off-center: 12%), and 20% of those are 2 coins
   // fractional multipliers (1.25×, 1.5×) pay the extra part as a chance of one more coin, so they average out exactly
