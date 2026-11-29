@@ -449,7 +449,7 @@ function stroke(){
   st.coins+=gain;st.crops+=two?2:1;
   if(two)pop('Double crop! ×2',hx,H*.4,'#7fe7f0');
   const food=FOOD[best.k]+(perfect?1:0);
-  if(best.k==='gold'){st.v=Math.min(18,st.v+(perfect?6:5));pop('Speed boost!',hx,H*.44,'#8fe3ff')} // golden carrot +5, or +6 if raked Perfect
+  if(best.k==='gold'){st.v=perfect?18:Math.min(18,st.v+5);pop('Speed boost!',hx,H*.44,'#8fe3ff')} // golden carrot +5; raked Perfect it boosts you straight to 18 (top speed)
   else if(perfect){st.v=Math.min(17,st.v+PERFECT_BOOST)} // Perfect hits: +3
   st.stam=Math.min(100,st.stam+food);
   pop('+'+food+' ⚡',hx+W*.2,H*.5,'#c5f06b');
