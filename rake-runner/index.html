@@ -488,7 +488,7 @@ function update(dt){
           if(o.k==='rock'){st.stam-=15;st.v=0;shake=.4;st.streak=0;
             // tripping also costs 5 coins: taken from this round's coins first, then from the bank, never below 0
             const lose=Math.min(TRIP_COINS,st.coins+save.coins),fromRun=Math.min(st.coins,lose);st.coins-=fromRun;save.coins-=lose-fromRun;if(lose-fromRun>0)persist();
-            pop('Tripped! −15',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
+            pop('Tripped! −15 ⚡',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
           else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#3fb3dc');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
           else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
         }else if(z<=b0)o.done=true;
