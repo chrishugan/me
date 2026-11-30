@@ -84,7 +84,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Scenery: fences along the field, trees and side props (hay bales, umbrellas, gumdrops, boulders, jack-o'-lanterns, crystals depending on world), distance fog. No barn/house.
 
 ## Start screen
-- Title, the Rake shop button (where "How to play" used to be; there is no How to play section), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
+- Title, the Rake shop and 📖 How to play buttons side by side (see "How to play screen" below), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
 
 ## Reset
 - The start screen has a small "↺ Reset to Level 1" button (tap twice to confirm). It sends level progress back to Level 1, Round 1 and drops any paused round; coins and owned rakes are kept. Rakes stay owned even if their unlock level hasn't been reached again.
