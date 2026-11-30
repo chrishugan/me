@@ -112,6 +112,7 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
+- No ad available: `Platform.showRewardedAd(onReward, onFail)`. Call onFail when the ad network has nothing to show, is still loading, errors, or the phone is offline; the game then shows "No ad available right now. Try again later." and gives nothing, but nothing is used up (the finish ad and revive stay offered, the 2× button can be tapped again, no daily finish ad is counted). If the player closes an ad early, call neither. Only one ad can run at a time. In the prototype, `Platform.simulateNoAd = true` (or being offline) tests this.
 - All outside-world calls go through one `Platform` object in `index.html` (load, save, showRewardedAd, buyCoins). In the web prototype ads are a 5-second countdown and packs are free.
 
 ## Shipping checklist (App Store build)

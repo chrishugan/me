@@ -30,6 +30,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn.howSm{display:block;width:auto;min-width:0;margin:6px auto 10px;padding:0 16px;font-size:15px;min-height:36px}
 .card.rules,.card.rules ul,.card.rules li,.card.rules h3{text-align:left}.rules h2{text-align:center}.rules h3{font:18px 'Lilita One',sans-serif;margin:14px 0 4px;color:var(--ink)}.rules ul{margin:0;padding-left:20px;font-size:14px;line-height:1.4}.rules li{margin:3px 0}.rules .btn{margin-top:14px}
 .x2b{display:inline-block;padding:0 7px 1px 4px;border-radius:999px;background:rgba(43,29,14,.75);color:#ffd84a;font-weight:700;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:90px;z-index:9;transform:translateX(-50%);width:max-content;max-width:88%;padding:10px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff8e7;color:var(--ink);font-weight:800;text-align:center;box-shadow:0 4px 0 var(--ink);pointer-events:none}.toast.show{animation:toastIn .25s ease-out}@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .where{position:absolute;top:96px;left:12px;pointer-events:none;padding:3px 10px 4px;border-radius:12px;background:rgba(43,29,14,.55);color:#fff;font:15px 'Lilita One',sans-serif;line-height:1.15;text-shadow:0 1px 0 rgba(0,0,0,.4)}.where small{display:block;font:11px system-ui,sans-serif;font-weight:700;opacity:.85}.need .pill{font-size:14px}.need .ok{color:#c5f06b}
 .streak{position:absolute;top:142px;left:0;right:0;text-align:center;font:28px 'Lilita One',sans-serif;color:var(--straw);text-shadow:0 3px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
 .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 4px #0008;pointer-events:none;transition:opacity .6s}
@@ -230,6 +231,7 @@ details.how summary{font-weight:800;cursor:pointer}
     </div>
   </div>
 
+  <div class="toast" id="toast" hidden role="status"></div>
   <div class="ov" id="ad" hidden style="z-index:5;background:#111">
     <div class="card" style="background:#222;color:#fff;border-color:#000">
       <h2 style="color:#ffd34d">Ad playing…</h2>
@@ -382,7 +384,11 @@ let save={coins:0,owned:['rusty'],equip:'rusty',best:0,cleared:0};
 const Platform={
   load(){try{return JSON.parse(localStorage.getItem('rakeRunner')||'null')}catch(e){return null}},
   save(d){try{localStorage.setItem('rakeRunner',JSON.stringify(d))}catch(e){}},
-  showRewardedAd(onReward){const ov=document.getElementById('ad');ov.hidden=false;let t=5;document.getElementById('adT').textContent=t;
+  // onReward: call only once the ad was fully watched. onFail: call when no ad can be shown (no ad to fill, still loading,
+  // load error, offline). If the player closes the ad early, call neither: they just don't get the reward.
+  simulateNoAd:false, // prototype test switch: true = act like the ad network has nothing to show
+  showRewardedAd(onReward,onFail){if(this.simulateNoAd||navigator.onLine===false){setTimeout(()=>onFail&&onFail('no_ad'),0);return}
+    const ov=document.getElementById('ad');ov.hidden=false;let t=5;document.getElementById('adT').textContent=t;
     const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onReward()}},1000)},
   buyCoins(productId,coins,onSuccess){onSuccess()} // prototype: no payment
 };
@@ -1115,10 +1121,14 @@ $('revive').onclick=()=>{
 };
 function doRevive(){st.revived=true;st.stam=60;st.v=0;st.objs=st.objs.filter(o=>o.w-st.dist>4||(o.k!=='rock'&&o.k!=='puddle'));running=true;$('over').hidden=true}
 let adLast=-1e9;
-const playAd=cb=>Platform.showRewardedAd(cb);
+// every ad goes through here: one ad at a time, and if none is available the player is told instead of nothing happening
+let adBusy=false;
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>{t.hidden=true},2800)}
+const playAd=(cb,onFail)=>{if(adBusy)return;adBusy=true;
+  Platform.showRewardedAd(()=>{adBusy=false;cb()},()=>{adBusy=false;toast('No ad available right now. Try again later.');onFail&&onFail()})};
 $('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
-$('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'})};
+$('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'},()=>{b.disabled=false})};
 $('adCoins').onclick=()=>{
   const wait=Math.ceil((adLast+60000-performance.now())/1000);
   if(wait>0){$('adCoins').textContent='📺 Next ad in '+wait+'s';return}
