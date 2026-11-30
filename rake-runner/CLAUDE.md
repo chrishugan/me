@@ -133,3 +133,10 @@ Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + roun
 
 ## How to play screen
 Home screen: the big **Rake shop** button with a smaller **📖 How to play** button under it. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button at the bottom and a yellow ◀ back arrow at the top left beside the title (the title bar stays at the top while you scroll), both back to the home screen. Keep its numbers in sync when rules change.
+
+
+## Tap accuracy
+- A rake is judged at the moment your finger touches down, not when it lifts (for a quick tap under 0.3 s in the same row), so at speed the crop you tapped on still counts.
+- While a finger is down, a crop that just went past isn't counted as missed yet (up to 2 m behind), so the tap in progress can still rake it.
+- Each finger is tracked separately: overlapping taps with two fingers each rake.
+- Only a clear sideways swipe (30 px or more, and mostly sideways) changes rows; a tap that drifts a little still rakes.
