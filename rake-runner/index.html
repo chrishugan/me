@@ -347,6 +347,7 @@ function themeAt(L){
 const lvHard=L=>1+L*.0001;
 const HAZ_HALF=.05; // tiny allowance so a rock/puddle whose centre touches the band's far edge counts
 const FORK_LAST=.07; // with the Pitchfork, a rock you haven't raked trips you only in this last stretch of the band (m)
+const CROP_MIN=0.3; // a crop can still be raked until it is this close (it is drawn under the rake head by then), so a late tap still counts
 const FORK_ROCK_EXTRA=1.3; // the Pitchfork reaches this much further for rocks, so you can smash them in time
 const PERFECT_BOOST=3; // extra speed from a Perfect hit (golden carrot gives 5, or 6 when raked Perfect)
 const TRIP_COINS=4; // coins lost when you trip on a rock
@@ -491,9 +492,6 @@ function stroke(at){
   st.stam-=1.6; // stamina per stroke
   hideHint();
   let best=null,rock=null,bandCrop=null;
-  // while a Perfect streak is going, a crop still beyond the yellow zone is left alone (the stroke just pulls you forward),
-  // so raking to move doesn't grab it early and end the streak; with no streak, a longer reach still grabs crops early
-  const farEdge=perfectZone(R)[1]+.12,keepStreak=st.streak>0;
   for(const o of st.objs){
     if(o.done||o.lane!==st.lane||o.k==='puddle')continue;
     const z=o.w-D;
@@ -501,7 +499,7 @@ function stroke(at){
     // it reaches the band and trips you.
     // Other rakes: only hit a rock that's in the Perfect band (CLANG).
     if(o.k==='rock'){const [b0,b1]=perfectZone(R);const lo=R.breaks?0.6:b0,hi=R.breaks?R.reach+FORK_ROCK_EXTRA:b1;if(z>lo&&z<hi&&(!rock||z<rock.w-D))rock=o;continue}
-    if(z>0.6&&z<R.reach&&!(keepStreak&&z>=farEdge)&&(!best||z<best.w-D))best=o;
+    if(z>CROP_MIN&&z<R.reach&&(!best||z<best.w-D))best=o; // every tap rakes a crop in reach (an early one, beyond the Perfect zone, ends the streak)
     // a crop in the Perfect band always wins over other crops, so a crop in the band is always raked as a Perfect
     if(inBand(z)&&(!bandCrop||z<bandCrop.w-D))bandCrop=o;
   }

@@ -27,7 +27,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - Off-center hit: 25% chance of 1 coin, otherwise nothing (no message shown).
   - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects. Fractions pay out as a chance of one extra coin (1.25× on 1 coin = 25% chance of 2), so multipliers average out exactly.
   - The Perfect streak counts every Perfect hit in a row; it shows on screen from 3 as "x3 Perfect streak", then "x4", "x5"... going up 1 with each Perfect. From 5 on, a little coin badge "x2" sits beside it, showing coins are doubled. It ends when you rake a crop outside the Perfect zone, hit a rock (CLANG or trip), splash into a puddle (the Diamond Rake wading through does not end it), or let a crop pass unraked in your own row. Raking empty ground does not end it.
-  - While a streak is going (1 or more), a stroke leaves a crop that is still beyond the yellow zone alone and just pulls you forward, so raking to move never grabs it early and ends the streak; it gets raked once it reaches the zone. With no streak, a longer reach still grabs crops early. A crop already past the zone (closer than 1.2 m) is still raked, off-center, and ends the streak.
+  - Every tap rakes the nearest crop in reach in your row, from the rake's reach down to 0.3 m (so a late tap, with the crop already under the rake head, still counts). A crop inside the Perfect zone is always picked first. Raking a crop outside the zone, early or late, ends the streak.
 - Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
 
 ## Hazards
