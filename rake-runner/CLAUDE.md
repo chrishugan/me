@@ -129,3 +129,7 @@ Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + roun
 - After clearing a round, `at` moves to the next round. The start screen's big "▶ Continue · Level N · Round R" button (or Enter) picks up there, and the level picker opens on that level.
 - A round in progress shows how far you got: the pause menu reads "Level N (world) · Round R · 20 / 105 m", the level list shows that round with a progress bar, "20 / 105 m · 1 crop" and "Resume ▶" (tapping it resumes), and Continue reads "▶ Continue · Level N · Round R · 20 m". Leaving to the level list from the pause menu keeps the round saved (coins earned so far are banked).
 - Only failing (out of stamina, or reaching the gate without enough crops) restarts a round; even then `at` stays on that round so Continue retries it.
+
+
+## How to play screen
+Home screen has two buttons side by side: **Rake shop** and **📖 How to play**. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button back to the home screen. Keep its numbers in sync when rules change.

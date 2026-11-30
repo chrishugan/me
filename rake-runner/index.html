@@ -25,6 +25,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bar i.low{background:linear-gradient(90deg,#e8453c,#ff9a5a)}
 .need{position:absolute;top:58px;left:12px;pointer-events:none}
 .streak .x2{display:inline-block;margin-left:10px;padding:1px 9px 2px 6px;border-radius:999px;background:rgba(43,29,14,.6);font-size:20px;vertical-align:3px;color:#ffd84a}.streak .x2 .coin{margin-right:3px}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1;min-width:0;padding-left:4px;padding-right:4px;font-size:17px;white-space:nowrap}
+.card.rules,.card.rules ul,.card.rules li,.card.rules h3{text-align:left}.rules h2{text-align:center}.rules h3{font:18px 'Lilita One',sans-serif;margin:14px 0 4px;color:var(--ink)}.rules ul{margin:0;padding-left:20px;font-size:14px;line-height:1.4}.rules li{margin:3px 0}.rules .btn{margin-top:14px}
+.x2b{display:inline-block;padding:0 7px 1px 4px;border-radius:999px;background:rgba(43,29,14,.75);color:#ffd84a;font-weight:700;white-space:nowrap}
 .where{position:absolute;top:96px;left:12px;pointer-events:none;padding:3px 10px 4px;border-radius:12px;background:rgba(43,29,14,.55);color:#fff;font:15px 'Lilita One',sans-serif;line-height:1.15;text-shadow:0 1px 0 rgba(0,0,0,.4)}.where small{display:block;font:11px system-ui,sans-serif;font-weight:700;opacity:.85}.need .pill{font-size:14px}.need .ok{color:#c5f06b}
 .streak{position:absolute;top:142px;left:0;right:0;text-align:center;font:28px 'Lilita One',sans-serif;color:var(--straw);text-shadow:0 3px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
 .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 4px #0008;pointer-events:none;transition:opacity .6s}
@@ -113,11 +116,59 @@ details.how summary{font-weight:800;cursor:pointer}
     <div class="card">
       <h1 id="title">Rake Runner</h1>
       <p>Every stroke of the rake pulls you forward. Stop raking, stop moving.</p>
-      <button class="btn alt" id="shop1">Rake shop</button>
+      <div class="row2"><button class="btn alt" id="shop1">Rake shop</button><button class="btn alt" id="howBtn">📖 How to play</button></div>
       <button class="btn" id="continueBtn">▶ Continue</button>
       <div id="fields"></div>
       <div class="note" id="best"></div>
       <button class="btn alt" id="resetLv" style="font-size:15px;min-height:40px;margin-top:8px">↺ Reset to Level 1</button>
+    </div>
+  </div>
+
+  <div class="ov" id="how" hidden>
+    <div class="card rules">
+      <h2>How to play</h2>
+      <h3>Moving</h3>
+      <ul>
+        <li><b>Swipe down (or tap)</b> to rake. Every stroke pulls you forward. Stop raking and you stop moving.</li>
+        <li><b>Swipe left or right</b> to change rows.</li>
+        <li>Reach the finish gate with enough crops to clear the round. Each level has 5 rounds, and levels go on forever.</li>
+      </ul>
+      <h3>Stamina <span class="em">⚡</span></h3>
+      <ul>
+        <li>Every stroke costs stamina, raking empty ground costs more, and it slowly drains while you move. Run out and the round ends.</li>
+        <li>Crops give back stamina: <b>+5 ⚡</b> each, the golden carrot <b>+15 ⚡</b>, and +1 more on a Perfect.</li>
+      </ul>
+      <h3>Perfect hits</h3>
+      <ul>
+        <li>Rake a crop while it is inside the <b>bright yellow zone</b> for a <b>Perfect!</b> It gives +3 speed and a 35% chance of <b>2 coins</b>.</li>
+        <li>Outside the zone: a 25% chance of 1 coin.</li>
+        <li>Golden carrots always give at least 1 coin and a speed boost (+8 if raked Perfect).</li>
+      </ul>
+      <h3>Perfect streak</h3>
+      <ul>
+        <li>Perfects in a row build a streak: <b>x3, x4, x5…</b> From x5 on, coins are doubled <span class="x2b"><i class="coin"></i>x2</span>.</li>
+        <li>The streak ends if you rake a crop outside the yellow zone, hit a rock or puddle, or let a crop in your row go by.</li>
+      </ul>
+      <h3>Watch out</h3>
+      <ul>
+        <li><b>Rocks</b>: running into one trips you (−15 ⚡, you stop, −4 coins). Raking one gives a CLANG (−20 ⚡).</li>
+        <li><b>Puddles</b>: splash and slow way down.</li>
+        <li>Swipe to another row to slide past them.</li>
+      </ul>
+      <h3>Rakes</h3>
+      <ul>
+        <li><b>Steel</b>: longer reach, stronger pull.</li>
+        <li><b>Golden</b> (Level 3): 1.25× all coins.</li>
+        <li><b>Pitchfork</b> (Level 5): rake rocks to smash them.</li>
+        <li><b>Diamond</b> (Level 7): 1.5× coins, 40% double crops, goes through puddles.</li>
+      </ul>
+      <h3>Stuck?</h3>
+      <ul>
+        <li>Out of stamina: watch an ad or spend 75 coins to keep going (once per round).</li>
+        <li>Reached the gate with 90%+ of the crops needed: watch an ad to pass the round (3 per day, no clear bonus).</li>
+        <li>Your spot is saved, even if you close the app.</li>
+      </ul>
+      <button class="btn" id="howClose">Got it</button>
     </div>
   </div>
 
@@ -897,7 +948,7 @@ function loop(ts){
 // ---------- flow ----------
 let hintShown=true;
 function hideHint(){if(hintShown){hintShown=false;setTimeout(()=>$('hint').style.opacity=0,1500)}}
-const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause'])$(id).hidden=true};
+const hideAll=()=>{for(const id of['start','over','win','shop','lvt','pause','how'])$(id).hidden=true};
 // in-game menu: pause, then resume, restart, or jump to any unlocked level
 function showPause(){
   $('pWhere').textContent='Level '+CUR.level+' ('+CUR.theme+') · Round '+CUR.round+' · '+Math.floor(st.dist)+' / '+st.len+' m';
@@ -1060,6 +1111,8 @@ document.querySelector('.packs').addEventListener('click',e=>{const b=e.target.c
 let shopFrom='start';
 function openShop(from){shopFrom=from;renderShop();$(from).hidden=true;$('shop').hidden=false}
 $('shop1').onclick=()=>openShop('start');
+$('howBtn').onclick=()=>{$('start').hidden=true;$('how').hidden=false;$('how').querySelector('.card').scrollTop=0};
+$('howClose').onclick=()=>{$('how').hidden=true;$('start').hidden=false};
 $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
 $('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
