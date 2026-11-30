@@ -442,7 +442,7 @@ function stroke(){
   }
   const [p0,p1]=perfectZone(R);
   const perfect=inBand(z)||(R.auto&&st.strokes%10===0);
-  st.streak=perfect?st.streak+1:st.streak; // every Perfect adds 1; an off-center rake just doesn't count (only a rock hit, a trip or a crop you let pass in your row resets it)
+  st.streak=perfect?st.streak+1:0; // every Perfect adds 1; raking a crop outside the Perfect zone ends the streak
   const bonus=st.streak>=5?2:1;
   const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.2?(Math.random()<.2?2:1):0):(Math.random()<.12?1:0)); // golden carrots always pay at least 1 coin // Perfect: 20% chance of a coin (off-center: 12%), and 20% of those are 2 coins
   // fractional multipliers (1.25×, 1.5×) pay the extra part as a chance of one more coin, so they average out exactly
@@ -492,7 +492,7 @@ function update(dt){
             const lose=Math.min(TRIP_COINS,st.coins+save.coins),fromRun=Math.min(st.coins,lose);st.coins-=fromRun;save.coins-=lose-fromRun;if(lose-fromRun>0)persist();
             pop('Tripped! −15 ⚡',W/2,H*.55,'#ff6b5a');if(lose>0)pop('−'+lose+' coins',W/2,H*.62,'#ff6b5a',true);dirt(W/2,H*.9,10,'#9a9a9a')}
           else if(rake().wade){pop('Splash-through!',W/2,H*.62,'#3fb3dc');dirt(W/2,H*.9,8,'#9fd4f7')} // Diamond Rake: no slowdown in puddles
-          else{st.v*=.35;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
+          else{st.v*=.35;st.streak=0;shake=Math.max(shake,.15);pop('Splash!',W/2,H*.62,'#8fd3ff');dirt(W/2,H*.9,14,'#4f9bd6');dirt(W/2,H*.9,10,'#bfe6ff')}
         }else if(z<=b0)o.done=true;
       } else if(z<0){o.done=true;if(o.lane===st.lane)st.streak=0} // a crop you let pass in your own row breaks the Perfect streak
     }
@@ -878,7 +878,7 @@ function hud(){
   $('prog').style.width=(100*st.dist/st.len)+'%';
   {const f=FD(),t=f.theme+'|'+f.level+'|'+f.round,w=$('where');if(w.dataset.t!==t){w.dataset.t=t;w.innerHTML=f.theme.replace(/\s+[IVXLCDM]+$/,'')+'<small>Level '+f.level+' · Round '+f.round+'</small>'}} // which world, level and round you're on
   const sk=$('streak');
-  if(st.streak>=3){sk.textContent=st.streak+' Perfect streak';/* just the count, up 1 each Perfect (2× coins from 5+ still apply, not shown) */sk.style.opacity=1}else sk.style.opacity=0;
+  if(st.streak>=3){sk.textContent='x'+st.streak+' Perfect streak';/* x3, x4, x5... up 1 each Perfect (2× coins from 5+ still apply, not shown) */sk.style.opacity=1}else sk.style.opacity=0;
 }
 let lastAutosave=0;
 function loop(ts){
