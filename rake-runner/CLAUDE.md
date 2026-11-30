@@ -23,7 +23,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Speed boosts: a Perfect hit +3 speed (cap 17); a golden carrot +5, or +8 if raked Perfect (cap 18).
 - A golden carrot always pays at least 1 coin (then the rake and streak multipliers apply).
 - Coins per crop:
-  - Center (Perfect) hit: 20% chance of a coin; when it pays, 20% chance of 2 instead of 1 (overall: 80% nothing, 16% one coin, 4% two coins). "Perfect!" always pops up on a Perfect hit, coin or not, with every rake.
+  - Center (Perfect) hit: 20% chance of coins, and when it pays it is always 2 coins (80% nothing, 20% two coins). "Perfect!" always pops up on a Perfect hit, coin or not, with every rake.
   - Off-center hit: 12% chance of 1 coin, otherwise nothing (no message shown).
   - Then × rake coin multiplier, × 2 when on a streak of 5+ Perfects. Fractions pay out as a chance of one extra coin (1.25× on 1 coin = 25% chance of 2), so multipliers average out exactly.
   - The Perfect streak counts every Perfect hit in a row; it shows on screen from 3 as "x3 Perfect streak", then "x4", "x5"... going up 1 with each Perfect (no "🔥 2×" label, even though coins are still doubled from 5 on). It ends when you rake a crop outside the Perfect zone, hit a rock (CLANG or trip), splash into a puddle (the Diamond Rake wading through does not end it), or let a crop pass unraked in your own row. Raking empty ground does not end it.

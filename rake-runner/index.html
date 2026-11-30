@@ -444,7 +444,7 @@ function stroke(){
   const perfect=inBand(z)||(R.auto&&st.strokes%10===0);
   st.streak=perfect?st.streak+1:0; // every Perfect adds 1; raking a crop outside the Perfect zone ends the streak
   const bonus=st.streak>=5?2:1;
-  const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.2?(Math.random()<.2?2:1):0):(Math.random()<.12?1:0)); // golden carrots always pay at least 1 coin // Perfect: 20% chance of a coin (off-center: 12%), and 20% of those are 2 coins
+  const base=Math.max(best.k==='gold'?1:0,perfect?(Math.random()<.2?2:0):(Math.random()<.12?1:0)); // golden carrots always pay at least 1 coin // Perfect: 20% chance of coins, always 2 when it pays (off-center: 12% chance of 1)
   // fractional multipliers (1.25×, 1.5×) pay the extra part as a chance of one more coin, so they average out exactly
   const raw=base*R.mult*bonus,gain=Math.floor(raw)+(Math.random()<raw%1?1:0);
   const two=R.dbl&&Math.random()<.4;
