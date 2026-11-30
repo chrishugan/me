@@ -878,7 +878,7 @@ function hud(){
   $('prog').style.width=(100*st.dist/st.len)+'%';
   {const f=FD(),t=f.theme+'|'+f.level+'|'+f.round,w=$('where');if(w.dataset.t!==t){w.dataset.t=t;w.innerHTML=f.theme.replace(/\s+[IVXLCDM]+$/,'')+'<small>Level '+f.level+' · Round '+f.round+'</small>'}} // which world, level and round you're on
   const sk=$('streak');
-  if(st.streak>=3){sk.textContent=st.streak+' Perfect streak'; // just the count, going up by 1 each Perfect (the 2× coins from 5+ still apply, not shown)sk.style.opacity=1}else sk.style.opacity=0;
+  if(st.streak>=3){sk.textContent=st.streak+' Perfect streak';/* just the count, up 1 each Perfect (2× coins from 5+ still apply, not shown) */sk.style.opacity=1}else sk.style.opacity=0;
 }
 let lastAutosave=0;
 function loop(ts){
