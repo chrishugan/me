@@ -169,7 +169,7 @@ details.how summary{font-weight:800;cursor:pointer}
       <h3>Stuck?</h3>
       <ul>
         <li>Out of stamina: watch an ad or spend 75 coins to keep going (once per round).</li>
-        <li>Reached the gate with 90%+ of the crops needed: watch an ad to pass the round (3 per day, no clear bonus).</li>
+        <li>Reached the gate with 85%+ of the crops needed: watch an ad to pass the round (3 per day, no clear bonus).</li>
         <li>Your spot is saved, even if you close the app.</li>
       </ul>
       <button class="btn" id="howClose">Got it</button>
@@ -1001,14 +1001,14 @@ function gameOver(gate){clearRun();
   // the chance to keep going (ad or 75 coins), once per round
   const offer=!gate&&!st.revived&&Math.random()<REVIVE_CHANCE;
   $('revive').hidden=!offer;$('adRevive').hidden=!offer;
-  const close=gate&&st.crops>=Math.ceil(needed()*.9); // finish ad only when you had at least 90% of the crops needed
+  const close=gate&&st.crops>=Math.ceil(needed()*.85); // finish ad only when you had at least 85% of the crops needed
   st.gateCoins=gate?earned:0;const fUsed=finishAdsUsed(),fLeft=fUsed<FINISH_ADS_PER_DAY;st.atGate=close&&fLeft;$('adFinish').hidden=!close;$('adFinish').disabled=!fLeft;
   $('adFinish').textContent=fLeft?'📺 Watch ad to finish ('+(fUsed+1)+' of '+FINISH_ADS_PER_DAY+' today)':'3 of 3 finish ads used today'; // watch an ad to unlock the next round anyway (no clear bonus)
   $('revive').disabled=save.coins<REVIVE_COST;
   $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
 }
-// finish ads (pass a round you were 90%+ through): 3 per day, counted by the device's local date
+// finish ads (pass a round you were 85%+ through): 3 per day, counted by the device's local date
 const FINISH_ADS_PER_DAY=3;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const finishAdsUsed=()=>save.finishDay===today()?(save.finishAds||0):0;

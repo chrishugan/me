@@ -108,7 +108,7 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 
 ## Monetization
 - Revive: when you run out of stamina you're always offered one chance to keep going per round: watch an ad, or spend 75 coins. No revive when failing at the gate.
-- Finish ad: if you reach the finish gate with at least 90% of the crops needed (but not all), a "📺 Watch ad to finish" button unlocks the next round anyway. No clear bonus, and a saved 2× bonus is not used up; coins raked that round are kept. Below 90% there is no finish ad. Limited to 3 per day (device's local date, saved as `finishAds`/`finishDay`); the button shows which one it is, e.g. "(1 of 3 today)", "(2 of 3 today)", and after 3 it is greyed out: "3 of 3 finish ads used today".
+- Finish ad: if you reach the finish gate with at least 85% of the crops needed (but not all), a "📺 Watch ad to finish" button unlocks the next round anyway. No clear bonus, and a saved 2× bonus is not used up; coins raked that round are kept. Below 85% there is no finish ad. Limited to 3 per day (device's local date, saved as `finishAds`/`finishDay`); the button shows which one it is, e.g. "(1 of 3 today)", "(2 of 3 today)", and after 3 it is greyed out: "3 of 3 finish ads used today".
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
