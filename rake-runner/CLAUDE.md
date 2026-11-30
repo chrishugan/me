@@ -132,4 +132,4 @@ Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + roun
 
 
 ## How to play screen
-Home screen: the big **Rake shop** button with a smaller **📖 How to play** button under it. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button back to the home screen. Keep its numbers in sync when rules change.
+Home screen: the big **Rake shop** button with a smaller **📖 How to play** button under it. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button at the bottom and a yellow ◀ back arrow at the top left beside the title (the title bar stays at the top while you scroll), both back to the home screen. Keep its numbers in sync when rules change.

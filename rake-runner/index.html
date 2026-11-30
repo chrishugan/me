@@ -25,6 +25,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bar i.low{background:linear-gradient(90deg,#e8453c,#ff9a5a)}
 .need{position:absolute;top:58px;left:12px;pointer-events:none}
 .streak .x2{display:inline-block;margin-left:10px;padding:1px 9px 2px 6px;border-radius:999px;background:rgba(43,29,14,.6);font-size:20px;vertical-align:3px;color:#ffd84a}.streak .x2 .coin{margin-right:3px}
+.howHead{position:sticky;top:-22px;z-index:2;display:flex;align-items:center;gap:10px;margin:-22px -20px 4px;padding:14px 20px 8px;background:var(--card);border-bottom:2px solid rgba(42,26,14,.15)}.howHead h2{flex:1;margin:0 44px 0 0;text-align:center}
+.howBack{flex:none;width:44px;height:40px;border:3px solid var(--ink);border-radius:12px;background:var(--straw);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}.howBack:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .btn.howSm{display:block;width:auto;min-width:0;margin:6px auto 10px;padding:0 16px;font-size:15px;min-height:36px}
 .card.rules,.card.rules ul,.card.rules li,.card.rules h3{text-align:left}.rules h2{text-align:center}.rules h3{font:18px 'Lilita One',sans-serif;margin:14px 0 4px;color:var(--ink)}.rules ul{margin:0;padding-left:20px;font-size:14px;line-height:1.4}.rules li{margin:3px 0}.rules .btn{margin-top:14px}
 .x2b{display:inline-block;padding:0 7px 1px 4px;border-radius:999px;background:rgba(43,29,14,.75);color:#ffd84a;font-weight:700;white-space:nowrap}
@@ -127,7 +129,7 @@ details.how summary{font-weight:800;cursor:pointer}
 
   <div class="ov" id="how" hidden>
     <div class="card rules">
-      <h2>How to play</h2>
+      <div class="howHead"><button class="howBack" id="howBack" aria-label="Back">◀</button><h2>How to play</h2></div>
       <h3>Moving</h3>
       <ul>
         <li><b>Swipe down (or tap)</b> to rake. Every stroke pulls you forward. Stop raking and you stop moving.</li>
@@ -1113,7 +1115,7 @@ let shopFrom='start';
 function openShop(from){shopFrom=from;renderShop();$(from).hidden=true;$('shop').hidden=false}
 $('shop1').onclick=()=>openShop('start');
 $('howBtn').onclick=()=>{$('start').hidden=true;$('how').hidden=false;$('how').querySelector('.card').scrollTop=0};
-$('howClose').onclick=()=>{$('how').hidden=true;$('start').hidden=false};
+$('howClose').onclick=$('howBack').onclick=()=>{$('how').hidden=true;$('start').hidden=false};
 $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
 $('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
