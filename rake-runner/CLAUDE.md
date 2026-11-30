@@ -17,6 +17,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - When raking, crops in reach are preferred over rocks, and a crop inside the Perfect band (1.20–1.90 m, a little extra room at the far edge because crops are drawn standing up) is always raked first, so a crop in the band is always a Perfect hit, with every rake.
 
 ## Crops, coins, stamina
+- **All stamina costs are 5% higher** (`STAM_X = 1.05`): each stroke 1.68, a miss 2.63 in total, the per-second drain while moving or standing, a rock trip −15.75 (shown as −16) and a CLANG −21. The base numbers below are before this 5%.
 - Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). Standing still drains 1 stamina per second (so stopping to plan isn't free); moving never drains less than a third of the full rate. Each stroke costs 1.6 stamina; a miss (a stroke that rakes nothing: no crop or rock in reach) costs 2.5.
 - Crops: carrot, potato, pumpkin and corn (a tall stalk with a yellow cob). Corn appears in every round's mix (about 1 in 4 crops); adding it does not change how many crops a round has.
 - Crops restore stamina: carrot, potato, pumpkin and corn +5 each, golden carrot +15 (+1 extra on a Perfect).
@@ -31,8 +32,8 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
 
 ## Hazards
-- **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −20 stamina, "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15 stamina, stop, and −4 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
+- **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −21 stamina (20 × 1.05), "CLANG". Pitchfork smashes rocks instead.
+- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15.75 stamina, shown −16, stop, and −4 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
