@@ -421,12 +421,11 @@ function spawn(){
   const ix=rows.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(rng()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}
   const cropRow=new Set(ix.slice(0,T));
   // Hazards bunch up toward the end of a round. The shape keeps the round's total about the same and just moves
-  // hazards later; harder rounds bunch them more (round 1 a little, round 5 a lot). Round 1 has no trap rocks.
+  // hazards later; harder rounds bunch them more (round 1 a little, round 5 a lot).
   const rd=f.round-1,bunch=[.2,.35,.55,.75,1][rd];
   // "Smart" hazards, more often in harder rounds and later in a round:
-  //  - trap: a rock just behind a crop in the same row, so a greedy rake trips you
   //  - squeeze: two of three rows blocked, so you have to read ahead to the open row
-  const trapP=[0,.03,.07,.11,.16][rd],squeezeP=[.1,.18,.26,.35,.45][rd];
+  const squeezeP=[.1,.18,.26,.35,.45][rd];
   rows.forEach((w,i)=>{
     const x=w/st.len,shape=1-bunch*.4+bunch*1.2*x*x;
     // when rows are packed closer than the usual 3 m, each row gets proportionally fewer hazards, so rocks/puddles per metre stay the same
@@ -434,17 +433,28 @@ function spawn(){
     const lanes=[-1,0,1];for(let a=2;a>0;a--){const j=(rng()*(a+1))|0;[lanes[a],lanes[j]]=[lanes[j],lanes[a]]}
     if(cropRow.has(i)){
       const k=rng()<(f.level<=2?.14:.06)?'gold':f.kinds[(rng()*f.kinds.length)|0];
-      st.objs.push({w,lane:lanes[0],k,done:false});st.total++;
-      if(rng()<hz)st.objs.push({w,lane:lanes[1],k:haz(),done:false});
-      else if(k!=='gold'&&rng()<trapP*(.5+x)*(avgGap/3)*2)st.objs.push({w:w+Math.min(1.1,avgGap*.45),lane:lanes[0],k:'rock',done:false});
+      st.objs.push({w,lane:lanes[0],k,done:false,r:i});st.total++;
+      if(rng()<hz)st.objs.push({w,lane:lanes[1],k:haz(),done:false,r:i});
+      // (no trap rocks any more: a crop never sits right in front of a rock)
     }else{
       // hazard-only row: never blocks all three rows
       if(rng()<Math.min(1,hz*1.6)){
-        st.objs.push({w,lane:lanes[0],k:haz(),done:false});
-        if(rng()<Math.max(hz*.5,squeezeP*x))st.objs.push({w,lane:lanes[1],k:haz(),done:false});
+        st.objs.push({w,lane:lanes[0],k:haz(),done:false,r:i});
+        if(rng()<Math.max(hz*.5,squeezeP*x))st.objs.push({w,lane:lanes[1],k:haz(),done:false,r:i});
       }
     }
   });
+  // A crop never sits right in front of a rock (a rock in the same row on the very next row ahead), so you can always
+  // rake it without running into the rock. One empty row between them is fine. The crop moves to a free row if it can;
+  // otherwise that rock moves aside, or is dropped if no row is free (a hazard row never blocks all three rows).
+  const at=(r,l)=>st.objs.find(o=>o.r===r&&o.lane===l);
+  for(const c of st.objs.filter(o=>o.k!=='rock'&&o.k!=='puddle')){
+    const ahead=at(c.r+1,c.lane);if(!ahead||ahead.k!=='rock')continue;
+    const free=[-1,0,1].find(l=>!at(c.r,l)&&!(at(c.r+1,l)&&at(c.r+1,l).k==='rock'));
+    if(free!==undefined){c.lane=free;continue}
+    const spot=[-1,0,1].find(l=>!at(c.r+1,l)&&!(at(c.r,l)&&at(c.r,l).k!=='rock'&&at(c.r,l).k!=='puddle'));
+    if(spot!==undefined)ahead.lane=spot;else st.objs.splice(st.objs.indexOf(ahead),1);
+  }
 }
 const VAL={carrot:1,potato:1,pumpkin:2,gold:2};
 const needed=()=>Math.min(FD().needCount,Math.ceil(st.total*FD().need-1e-9));

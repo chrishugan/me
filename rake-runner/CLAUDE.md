@@ -140,3 +140,9 @@ Home screen: the big **Rake shop** button with a smaller **📖 How to play** bu
 - While a finger is down, a crop that just went past isn't counted as missed yet (up to 2 m behind), so the tap in progress can still rake it.
 - Each finger is tracked separately: overlapping taps with two fingers each rake.
 - Only a clear sideways swipe (30 px or more, and mostly sideways) changes rows; a tap that drifts a little still rakes.
+
+
+## Crops and rocks
+- A crop never spawns right in front of a rock: there is never a rock in the same row on the very next row ahead of a crop, so you can always rake it without running into the rock. One empty row between them is fine.
+- When the layout would put one there, the crop moves to a free row in its own row; if none is free the rock moves aside (or, if nowhere is free, is dropped).
+- The old "trap rocks" (a rock placed just behind a crop) are gone.
