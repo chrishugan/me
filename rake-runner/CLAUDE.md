@@ -84,7 +84,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Scenery: fences along the field, trees and side props (hay bales, umbrellas, gumdrops, boulders, jack-o'-lanterns, crystals depending on world), distance fog. No barn/house.
 
 ## Start screen
-- Title, the Rake shop and 📖 How to play buttons side by side (see "How to play screen" below), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
+- Title, the Rake shop button, a smaller 📖 How to play button under it (see "How to play screen" below), the Continue button, then the level picker. The in-game hint at the bottom of the screen explains the controls on the first round.
 
 ## Reset
 - The start screen has a small "↺ Reset to Level 1" button (tap twice to confirm). It sends level progress back to Level 1, Round 1 and drops any paused round; coins and owned rakes are kept. Rakes stay owned even if their unlock level hasn't been reached again.
@@ -132,4 +132,4 @@ Coins, owned rakes, equipped rake, rounds cleared (global index = level*5 + roun
 
 
 ## How to play screen
-Home screen has two buttons side by side: **Rake shop** and **📖 How to play**. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button back to the home screen. Keep its numbers in sync when rules change.
+Home screen: the big **Rake shop** button with a smaller **📖 How to play** button under it. How to play opens a scrolling rules card (moving, stamina, Perfect hits, Perfect streak and the x2 coin badge, rocks and puddles, the rakes, revive / finish ad / autosave) with a "Got it" button back to the home screen. Keep its numbers in sync when rules change.
