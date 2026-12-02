@@ -19,7 +19,8 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 ## Crops, coins, stamina
 - **Rake strokes cost 30% more stamina** (`RAKE_STAM_X = 1.3`): a stroke is 1.6 × 1.05 × 0.8 × 1.3 ≈ 1.75, raking empty ground ≈ 2.73 in total. Only rake strokes; the moving/standing drain, trips and CLANGs are unchanged.
 - **All running speed is 20% slower** (`SPEED_X = 0.8`): each stroke's push, the Perfect boost (+3), golden carrot boosts (+5 / +8) and the top speeds (17 / 18) are all × 0.8. Stroke stamina and the moving drain are × 0.8 too, so stamina used per metre is unchanged; rounds just take about 20% longer. The speed numbers elsewhere in these notes are before this 20%.
-- **All stamina costs are 5% higher** (`STAM_X = 1.05`): each stroke 1.68, a miss 2.63 in total, the per-second drain while moving or standing, a rock trip −15.75 (shown as −16) and a CLANG −21. The base numbers below are before this 5%.
+- **All stamina costs are 5% higher** (`STAM_X = 1.05`): each stroke 1.68, a miss 2.63 in total, the per-second drain while moving or standing, a rock trip and a CLANG. The base numbers below are before this 5%.
+- **Rocks take 25% more stamina** (`ROCK_STAM_X = 1.25`, on top of the 5%): a rock trip −19.7 (15 × 1.05 × 1.25, shown −20) and a CLANG −26.3 (20 × 1.05 × 1.25, shown −26).
 - Stamina starts at 100 and drains while you move (amount per second depends on round, scaled by `min(1, v/8)`; no drain once speed drops below 0.5). Standing still drains 1 stamina per second (so stopping to plan isn't free); moving never drains less than a third of the full rate. Each stroke costs 1.6 stamina; a miss (a stroke that rakes nothing: no crop or rock in reach) costs 2.5.
 - Crops: carrot, potato, pumpkin and corn (a tall stalk with a yellow cob). Corn appears in every round's mix (about 1 in 4 crops); adding it does not change how many crops a round has.
 - Crops restore stamina: carrot, potato, pumpkin and corn +5 each, golden carrot +15 (+1 extra on a Perfect).
@@ -34,8 +35,8 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
 - Harvested coins fly up into the coin counter (custom gold coin icon, not an emoji).
 
 ## Hazards
-- **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −21 stamina (20 × 1.05), "CLANG". Pitchfork smashes rocks instead.
-- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−15.75 stamina, shown −16, stop, and −4 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
+- **Rocks**: raking only hits a rock if it is in the centre (Perfect) band of your row → −26 stamina (20 × 1.05 × 1.25, shown −26), "CLANG". Pitchfork smashes rocks instead.
+- **Rocks/puddles when passing**: a hazard hits you while its centre is inside the bright Perfect band of the row you're steering to (nothing behind the band drags you). Swiping to another row before it gets you slides you past it; being in the next row is always safe. Rock = trip (−19.7 stamina, 15 × 1.05 × 1.25, shown −20, stop, and −4 coins: taken from the round's coins first, then the bank, never below 0). Puddle = speed × 0.35 with a burst of water droplets (Diamond Rake goes straight through).
 - **Swipes**: a mostly sideways swipe (12px+) always changes rows and never rakes; everything else is a rake stroke.
 - Never more than one crop per row; a second object in the same row is always a hazard. One row is always open.
 
