@@ -365,16 +365,18 @@ const earlyEase=L=>L===0?.8:L===1?.9:1;
 const cropsFor=(L,rd)=>21+rd*13+Math.round(L*1.5);
 // most crops per metre a skilled human can collect (from a simulated player at about 6-10 taps per second)
 const HUMAN_PACE=.3;
+const CROP_COUNT_X=1.05; // crops in the field are 5% more than cropsFor()
 function fieldAt(gi){
   const L=Math.floor(gi/5),rd=gi%5,th=themeAt(L),R=ROUNDS[rd];
-  const crops=cropsFor(L,rd);
+  const baseCrops=cropsFor(L,rd);
+  const crops=Math.round(baseCrops*CROP_COUNT_X); // 5% more crops in the field, every round of every level (crops needed is unchanged)
   // rounds 1-5 get clearly harder; each new level only adds 0.01% (level 100 is 1% harder than level 1)
   // a field only gets longer than its normal length when it needs room for its crops (rows no closer than 1.3 m)
   // rounds 2-5 are a little shorter on the first levels (same crops, so they sit closer together), easing back to full length by level 20
   const early=Math.max(0,1-L/19)*[0,.12,.15,.15,.3][rd];
   const len=Math.max(Math.round((105+rd*50)*(1-early)*lvHard(L)),Math.ceil(crops*1.25*1.3+12));
   // the share you must collect drops as crops pile up, so the number needed never outpaces a human
-  const needCount=Math.round(Math.min(Math.ceil(crops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE))*.95*.95*1.05); // 5% fewer, another 5% fewer, then 5% more crops needed (about 5.2% under the base rule), every round
+  const needCount=Math.round(Math.min(Math.ceil(baseCrops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE))*.95*.95*1.05); // 5% fewer, another 5% fewer, then 5% more crops needed (about 5.2% under the base rule), every round
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,len,
     hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
     drain:3.0+rd*.4, // stamina drain is the same on every level (it only changes by round)
@@ -485,7 +487,7 @@ reset();
 // Each field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops and hazards.
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // crops in a field: fixed per round. Level 1 = 20/30/40/50/60, Level 2 = 19/29/39/49/59, Level 3 = 18/28/…
-const cropTarget=f=>cropsFor(f.level-1,f.round-1);
+const cropTarget=f=>Math.round(cropsFor(f.level-1,f.round-1)*CROP_COUNT_X);
 function spawn(){
   if(st.laid)return;st.laid=true;
   const f=FD(),rng=st.rng,ps=Math.min(.8,.45*(f.puddles||1));
