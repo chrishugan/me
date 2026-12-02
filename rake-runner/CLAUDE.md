@@ -148,3 +148,31 @@ Home screen: the big **Rake shop** button with a smaller **📖 How to play** bu
 - A crop never spawns right in front of a rock: there is never a rock in the same row on the very next row ahead of a crop, so you can always rake it without running into the rock. One empty row between them is fine.
 - When the layout would put one there, the crop moves to a free row in its own row; if none is free the rock moves aside (or, if nowhere is free, is dropped).
 - The old "trap rocks" (a rock placed just behind a crop) are gone.
+
+
+## Sound effects
+All sounds are generated in code (Web Audio, the `SFX` object in index.html); there are no sound files. Audio starts on the first tap (phones require a tap first). A **🔊 Sound on / 🔇 Sound off** button sits next to How to play on the home screen and in the pause menu; the choice is saved (`save.mute`).
+
+| Event | Sound |
+|---|---|
+| Every rake stroke | short dirt scrape |
+| Rake on empty ground | duller scrape |
+| Crop raked off-center | soft pop |
+| Perfect | chime that climbs a note with each Perfect in the streak |
+| Streak reaches 5 (coins x2) | quick 4-note jingle |
+| Coins earned | coin ding (one per coin, up to 4) |
+| Golden carrot | sparkle and a speed whoosh |
+| Double crop (Diamond) | second pop |
+| CLANG (raking a rock) | metallic clang |
+| Pitchfork smashing a rock | rock crunch |
+| Tripping on a rock | thud, then a falling 3-note "coins lost" when coins are taken |
+| Puddle splash / Diamond splash-through | big splash / light splash |
+| Stamina under 20 | slow heartbeat |
+| Round cleared / level cleared (round 5) | short fanfare / bigger fanfare |
+| Out of stamina / short of crops at the gate | sad falling notes / buzzer |
+| Revive | rising power-up |
+| New level banner | whoosh and rising notes |
+| Lightning (storm worlds) | soft rolling thunder with each strike |
+| Buying a rake or coin pack | cash-register ding |
+| Can't afford / no ad available | low error buzz |
+| Menu buttons | soft click |
