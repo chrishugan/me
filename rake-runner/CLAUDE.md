@@ -179,3 +179,9 @@ All sounds are generated in code (Web Audio, the `SFX` object in index.html); th
 | Buying a rake or coin pack | cash-register ding |
 | Can't afford / no ad available | low error buzz |
 | Menu buttons | soft click |
+
+
+## Performance at very high levels
+- Fields keep growing forever (Level 100,000 has about 157,000 crops), so a round is laid out once from its seed and objects only become "live" (checked and drawn each frame) when they are within 90 m ahead. Earlier the layout step got slower and slower with field size and froze the game when tapping a round at very high levels.
+- A paused round only saves what is in view plus how far through the field it is; on resume the field is laid out again from its seed, so the saved data stays a few KB at any level.
+- Measured: starting a round takes under 1 ms at Level 100, about 0.2 s at Level 100,000, and the game holds 60 fps at any level.

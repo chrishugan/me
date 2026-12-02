@@ -488,8 +488,13 @@ reset();
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // crops in a field: fixed per round. Level 1 = 20/30/40/50/60, Level 2 = 19/29/39/49/59, Level 3 = 18/28/…
 const cropTarget=f=>Math.round(cropsFor(f.level-1,f.round-1)*CROP_COUNT_X);
+// The whole field is laid out once (from its seed) into st.pend, sorted front to back; objects only join st.objs (what
+// the game checks and draws every frame) when they come within VIEW_AHEAD metres. Fields at very high levels hold
+// hundreds of thousands of objects, so this keeps every frame, and saving a paused round, fast at any level.
+const VIEW_AHEAD=90;
+function release(){if(!st.pend)return;while(st.pi<st.pend.length&&st.pend[st.pi].w-st.dist<VIEW_AHEAD)st.objs.push(st.pend[st.pi++])}
 function spawn(){
-  if(st.laid)return;st.laid=true;
+  if(st.laid){release();return}st.laid=true;
   const f=FD(),rng=st.rng,ps=Math.min(.8,.45*(f.puddles||1));
   const haz=()=>rng()<ps?'puddle':'rock';
   // lay out the rows, then pick exactly cropTarget(f) of them to hold a crop
@@ -526,14 +531,26 @@ function spawn(){
   // A crop never sits right in front of a rock (a rock in the same row on the very next row ahead), so you can always
   // rake it without running into the rock. One empty row between them is fine. The crop moves to a free row if it can;
   // otherwise that rock moves aside, or is dropped if no row is free (a hazard row never blocks all three rows).
-  const at=(r,l)=>st.objs.find(o=>o.r===r&&o.lane===l);
+  // (looked up through a map by row and lane, so this stays fast on huge fields at very high levels)
+  const key=(r,l)=>r*3+l+1,grid=new Map();for(const o of st.objs)grid.set(key(o.r,o.lane),o);
+  const at=(r,l)=>grid.get(key(r,l));
+  const move=(o,l)=>{grid.delete(key(o.r,o.lane));o.lane=l;grid.set(key(o.r,l),o)};
+  const dropped=new Set();
   for(const c of st.objs.filter(o=>o.k!=='rock'&&o.k!=='puddle')){
     const ahead=at(c.r+1,c.lane);if(!ahead||ahead.k!=='rock')continue;
     const free=[-1,0,1].find(l=>!at(c.r,l)&&!(at(c.r+1,l)&&at(c.r+1,l).k==='rock'));
-    if(free!==undefined){c.lane=free;continue}
+    if(free!==undefined){move(c,free);continue}
     const spot=[-1,0,1].find(l=>!at(c.r+1,l)&&!(at(c.r,l)&&at(c.r,l).k!=='rock'&&at(c.r,l).k!=='puddle'));
-    if(spot!==undefined)ahead.lane=spot;else st.objs.splice(st.objs.indexOf(ahead),1);
+    if(spot!==undefined)move(ahead,spot);else{grid.delete(key(ahead.r,ahead.lane));dropped.add(ahead)}
   }
+  if(dropped.size)st.objs=st.objs.filter(o=>!dropped.has(o));
+  st.pend=st.objs;st.objs=[];st.pi=0;release();
+}
+// a restored round only saved what was in view: lay the field out again from its seed and carry on from the same spot
+function relayout(saved){
+  if(saved.pi==null)return; // older save that still holds the whole field in objs
+  st={dist:0,objs:[],len:saved.len,total:0,rng:seeded(fieldIx*7919+12345)};spawn();
+  saved.pend=st.pend;st=saved;
 }
 const VAL={carrot:1,potato:1,pumpkin:2,gold:2};
 const needed=()=>Math.min(FD().needCount,Math.ceil(st.total*FD().need-1e-9));
@@ -1056,12 +1073,12 @@ function openMenu(){
   if(!running)return;running=false;showPause();saveRun();
 }
 // a paused round is kept (in this browser) so a page reload brings the player back to the same spot
-const runData=live=>((live&&running)||(!running&&!$('pause').hidden))&&st?{fieldIx,st:Object.assign({},st,{rng:null,parts:[],pops:[],flyc:[]})}:null;
+const runData=live=>((live&&running)||(!running&&!$('pause').hidden))&&st?{fieldIx,st:Object.assign({},st,{rng:null,pend:null,parts:[],pops:[],flyc:[]})}:null;
 function saveRun(live){try{const d=runData(live);if(d)localStorage.setItem('rakeRunnerRun',JSON.stringify(d));else localStorage.removeItem('rakeRunnerRun')}catch(e){}}
 function clearRun(){try{localStorage.removeItem('rakeRunnerRun')}catch(e){}}
 function restoreRun(d){
   if(!d||!d.st||d.fieldIx==null||d.fieldIx>save.cleared)return false;
-  fieldIx=d.fieldIx;CUR=fieldAt(fieldIx);st=Object.assign(d.st,{rng:seeded(fieldIx*7919+12345),laid:true,anim:-1});
+  fieldIx=d.fieldIx;CUR=fieldAt(fieldIx);relayout(Object.assign(d.st,{rng:seeded(fieldIx*7919+12345),laid:true,anim:-1}));
   running=false;showPause();hintShown=false;$('hint').style.opacity=0;return true;
 }
 // auto-pause when the player leaves the app or switches tabs
