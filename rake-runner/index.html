@@ -401,7 +401,7 @@ const Platform={
   // load error, offline). If the player closes the ad early, call neither: they just don't get the reward.
   simulateNoAd:false, // prototype test switch: true = act like the ad network has nothing to show
   showRewardedAd(onReward,onFail){if(this.simulateNoAd||navigator.onLine===false){setTimeout(()=>onFail&&onFail('no_ad'),0);return}
-    const ov=document.getElementById('ad');ov.hidden=false;let t=5;document.getElementById('adT').textContent=t;
+    const ov=document.getElementById('ad');ov.hidden=false;let t=3; // prototype: rewarded ads are a 3-second countdowndocument.getElementById('adT').textContent=t;
     const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onReward()}},1000)},
   // Forced (interstitial, non-rewarded) ad. Call onDone when it closes, or right away if none can be shown.
   showInterstitial(onDone){if(this.simulateNoAd||navigator.onLine===false){setTimeout(onDone,0);return}
