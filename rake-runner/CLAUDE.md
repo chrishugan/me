@@ -116,12 +116,17 @@ Every player starts with only the Rusty Rake. The others unlock by level, then c
 - Finish ad: if you reach the finish gate with at least 85% of the crops needed (but not all), a "📺 Watch ad to finish" button unlocks the next round anyway. No clear bonus, and a saved 2× bonus is not used up; coins raked that round are kept. Below 85% there is no finish ad. Limited to 3 per day (device's local date, saved as `finishAds`/`finishDay`); the button shows which one it is, e.g. "(1 of 3 today)", "(2 of 3 today)", and after 3 it is greyed out: "3 of 3 finish ads used today".
 - After clearing a round: watch an ad → 2× clear bonus on the **next** round cleared (carries over until used).
 - Shop: watch an ad for +10 coins (1-minute cooldown).
+- **Forced ad every 3 rounds cleared** (`FORCED_AD_EVERY = 3`, an interstitial, not rewarded): after every 3rd round you clear, leaving the win screen with Next round / Next level or All levels plays an ad first, then continues (Rake shop from the win screen returns to the win screen, so it doesn't dodge it). The count is saved (`winsSinceAd`) and includes replays and finish-ad clears.
+  - Never shown again once the player has bought any coin pack (`save.paid`).
+  - Skipped that one time if the player chose to watch a rewarded ad (2× bonus, finish ad, revive, free coins) since the last forced ad was due (`adSinceForced`); the count still resets.
+  - If no ad can be shown (no fill, offline), the game just continues. `Platform.showInterstitial(onDone)`: in the prototype a 5-second countdown; in the app, a real interstitial from the ad SDK (call onDone when it closes or fails).
 - Coin packs (Apple in-app purchase required on iOS): 100 for $0.99, 700 for $4.99, 1,500 for $8.99, 4,000 for $18.99.
 - No ad available: `Platform.showRewardedAd(onReward, onFail)`. Call onFail when the ad network has nothing to show, is still loading, errors, or the phone is offline; the game then shows "No ad available right now. Try again later." and gives nothing, but nothing is used up (the finish ad and revive stay offered, the 2× button can be tapped again, no daily finish ad is counted). If the player closes an ad early, call neither. Only one ad can run at a time. In the prototype, `Platform.simulateNoAd = true` (or being offline) tests this.
 - All outside-world calls go through one `Platform` object in `index.html` (load, save, showRewardedAd, buyCoins). In the web prototype ads are a 5-second countdown and packs are free.
 
 ## Shipping checklist (App Store build)
 - Replace `Platform.load/save` with on-device storage plus iCloud backup (e.g. NSUbiquitousKeyValueStore or CloudKit), so progress survives reinstalls and moves between devices.
+- Replace `Platform.showInterstitial` with a real interstitial ad from the same SDK.
 - Replace `Platform.showRewardedAd` with a real rewarded-video SDK (AdMob, AppLovin, …); only call the reward after the ad was actually watched. Add an App Tracking Transparency prompt if the SDK tracks.
 - Replace `Platform.buyCoins` with StoreKit consumable products (coins_100 $0.99, coins_700 $4.99, coins_1500 $8.99, coins_4000 $18.99); only add coins after Apple confirms the purchase, and restore nothing (consumables).
 - The test-mode buttons and the demo notes are already removed from the prototype.
