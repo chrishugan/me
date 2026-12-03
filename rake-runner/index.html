@@ -405,7 +405,7 @@ const Platform={
     const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onReward()}},1000)},
   // Forced (interstitial, non-rewarded) ad. Call onDone when it closes, or right away if none can be shown.
   showInterstitial(onDone){if(this.simulateNoAd||navigator.onLine===false){setTimeout(onDone,0);return}
-    const ov=document.getElementById('ad');ov.hidden=false;let t=5;document.getElementById('adT').textContent=t;
+    const ov=document.getElementById('ad');ov.hidden=false;let t=2; // prototype: the forced ad is a quick 2-second countdowndocument.getElementById('adT').textContent=t;
     const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onDone()}},1000)},
   buyCoins(productId,coins,onSuccess){onSuccess()} // prototype: no payment
 };
