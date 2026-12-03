@@ -172,6 +172,7 @@ details.how summary{font-weight:800;cursor:pointer}
       <ul>
         <li>Out of stamina: watch an ad or spend 75 coins to keep going (once per round).</li>
         <li>Reached the gate with 85%+ of the crops needed: watch an ad to pass the round (3 per day, no clear bonus).</li>
+        <li>Reached the gate with 90%+ of the crops needed: you can also spend 100 coins to pass the round (no clear bonus).</li>
         <li>Your spot is saved, even if you close the app.</li>
       </ul>
       <button class="btn" id="howClose">Got it</button>
@@ -200,6 +201,7 @@ details.how summary{font-weight:800;cursor:pointer}
       </div>
       <p id="oLeft"></p>
       <button class="btn ad" id="adFinish">📺 Watch ad to finish</button>
+      <button class="btn red" id="coinFinish">Finish for 100 <i class="coin"></i></button>
       <button class="btn ad" id="adRevive">📺 Watch ad to revive</button>
       <button class="btn red" id="revive">Keep farming (75 <i class="coin"></i>)</button>
       <button class="btn" id="again">Retry level</button>
@@ -1095,6 +1097,7 @@ $('restart').onclick=()=>{bank();begin(fieldIx)};
 $('pickLevel').onclick=()=>{bank();saveRun();showFields()};
 function begin(ix,quiet){clearRun();if(ix!=null)fieldIx=ix;save.at=fieldIx;persist();CUR=fieldAt(fieldIx);reset();spawn();running=true;if(!quiet)pop('Level '+CUR.level+' · Round '+CUR.round,W/2,H*.22,'#fff');if(save.nextDouble)pop('2× clear bonus active!',W/2,H*.3,'#8fe3ff');hideAll();$('hint').style.opacity=1;hintShown=true}
 function bank(){save.coins+=st.coins;const e=st.coins;st.coins=0;save.best=Math.max(save.best,Math.floor(st.dist));persist();return e}
+const COIN_FINISH_COST=100,COIN_FINISH_SHARE=.9; // at the gate with 90%+ of the crops needed: pay 100 coins to clear (no clear bonus)
 const REVIVE_COST=75,REVIVE_CHANCE=1,AD_COINS=10; // a revive (ad or 75 coins) is offered once per round
 function gameOver(gate){clearRun();SFX.fail(gate);
   running=false;const earned=bank();
@@ -1107,6 +1110,9 @@ function gameOver(gate){clearRun();SFX.fail(gate);
   const close=gate&&st.crops>=Math.ceil(needed()*.85); // finish ad only when you had at least 85% of the crops needed
   st.gateCoins=gate?earned:0;const fUsed=finishAdsUsed(),fLeft=fUsed<FINISH_ADS_PER_DAY;st.atGate=close&&fLeft;$('adFinish').hidden=!close;$('adFinish').disabled=!fLeft;
   $('adFinish').textContent=fLeft?'📺 Watch ad to finish ('+(fUsed+1)+' of '+FINISH_ADS_PER_DAY+' today)':'3 of 3 finish ads used today'; // watch an ad to unlock the next round anyway (no clear bonus)
+  const cClose=gate&&st.crops>=Math.ceil(needed()*COIN_FINISH_SHARE);st.atGateC=cClose;
+  $('coinFinish').hidden=!cClose;$('coinFinish').disabled=save.coins<COIN_FINISH_COST;
+  $('coinFinish').innerHTML='Finish for '+COIN_FINISH_COST+' <i class="coin"></i>';
   $('revive').disabled=save.coins<REVIVE_COST;
   $('revive').innerHTML='Keep farming ('+REVIVE_COST+' <i class="coin"></i>)';
   $('over').hidden=false;
@@ -1234,7 +1240,8 @@ let adBusy=false;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>{t.hidden=true},2800)}
 const playAd=(cb,onFail)=>{if(adBusy)return;adBusy=true;
   Platform.showRewardedAd(()=>{adBusy=false;save.adSinceForced=true;persist();cb()},()=>{adBusy=false;SFX.error();toast('No ad available right now. Try again later.');onFail&&onFail()})};
-$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
+$('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;st.atGateC=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
+$('coinFinish').onclick=()=>{if(!st.atGateC||save.coins<COIN_FINISH_COST)return;st.atGateC=false;st.atGate=false;save.coins-=COIN_FINISH_COST;persist();SFX.buy();$('over').hidden=true;win(true)};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
 $('adDouble').onclick=()=>{const b=$('adDouble');if(b.disabled)return;b.disabled=true;playAd(()=>{save.nextDouble=true;persist();b.textContent='2× bonus ready for next round ✓'},()=>{b.disabled=false})};
 $('adCoins').onclick=()=>{
@@ -1254,7 +1261,7 @@ $('howBtn').onclick=()=>{$('start').hidden=true;$('how').hidden=false;$('how').q
 $('howClose').onclick=$('howBack').onclick=()=>{$('how').hidden=true;$('start').hidden=false};
 $('shop2').onclick=()=>openShop('over');
 $('shop3').onclick=()=>openShop('win');
-$('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over')$('revive').disabled=st.revived||save.coins<REVIVE_COST;$(shopFrom).hidden=false};
+$('close').onclick=()=>{$('shop').hidden=true;if(shopFrom==='start')renderFields();if(shopFrom==='over'){$('revive').disabled=st.revived||save.coins<REVIVE_COST;$('coinFinish').disabled=save.coins<COIN_FINISH_COST}$(shopFrom).hidden=false};
 function icon(r){
   const handle='<line x1="36" y1="42" x2="22" y2="14" stroke="'+r.handle+'" stroke-width="5" stroke-linecap="round"/>';
   if(r.id==='fork'){ // pitchfork: neck, rounded bridge and four long pointed tines
