@@ -356,7 +356,7 @@ const FORK_ROCK_EXTRA=1.3; // the Pitchfork reaches this much further for rocks,
 // SPEED_X: all running speed is 20% slower (each stroke's push, Perfect and golden-carrot boosts, top speeds).
 // Stroke stamina and the moving drain are scaled the same way, so stamina per metre is unchanged: rounds just take longer
 const SPEED_X=0.8;
-const RAKE_STAM_X=1.3; // each rake stroke (and the extra for raking empty ground) costs 30% more stamina; drain, trips and CLANGs are not affected
+const RAKE_STAM_X=1.3*0.85; // rake strokes: +30%, then 15% less (≈1.105×)
 const PERFECT_BOOST=3; // extra speed from a Perfect hit (golden carrot gives 5, or 6 when raked Perfect)
 const TRIP_COINS=4; // coins lost when you trip on a rock
 const STAM_X=1.05; // every stamina cost is 5% higher (strokes, misses, drain while moving or standing, rock trips, CLANGs)

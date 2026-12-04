@@ -17,7 +17,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - When raking, crops in reach are preferred over rocks, and a crop inside the Perfect band (1.20–1.90 m, a little extra room at the far edge because crops are drawn standing up) is always raked first, so a crop in the band is always a Perfect hit, with every rake.
 
 ## Crops, coins, stamina
-- **Rake strokes cost 30% more stamina** (`RAKE_STAM_X = 1.3`): a stroke is 1.6 × 1.05 × 0.8 × 1.3 ≈ 1.75, raking empty ground ≈ 2.73 in total. Only rake strokes; the moving/standing drain, trips and CLANGs are unchanged.
+- **Rake strokes cost about 10.5% more stamina** (`RAKE_STAM_X = 1.3 × 0.85 ≈ 1.105`: it was +30%, then made 15% less): a stroke is 1.6 × 1.05 × 0.8 × 1.105 ≈ 1.49, raking empty ground ≈ 2.32 in total. Only rake strokes; the moving/standing drain, trips and CLANGs are unchanged.
 - **All running speed is 20% slower** (`SPEED_X = 0.8`): each stroke's push, the Perfect boost (+3), golden carrot boosts (+5 / +8) and the top speeds (17 / 18) are all × 0.8. Stroke stamina and the moving drain are × 0.8 too, so stamina used per metre is unchanged; rounds just take about 20% longer. The speed numbers elsewhere in these notes are before this 20%.
 - **All stamina costs are 5% higher** (`STAM_X = 1.05`): each stroke 1.68, a miss 2.63 in total, the per-second drain while moving or standing, a rock trip and a CLANG. The base numbers below are before this 5%.
 - **Rocks take 25% more stamina** (`ROCK_STAM_X = 1.25`, on top of the 5%): a rock trip −19.7 (15 × 1.05 × 1.25, shown −20) and a CLANG −26.3 (20 × 1.05 × 1.25, shown −26).
