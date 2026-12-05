@@ -379,7 +379,7 @@ function fieldAt(gi){
   const early=Math.max(0,1-L/19)*[0,.12,.15,.15,.3][rd];
   const len=Math.max(Math.round((105+rd*50)*(1-early)*lvHard(L)),Math.ceil(crops*1.25*1.3+12));
   // the share you must collect drops as crops pile up, so the number needed never outpaces a human
-  const needCount=Math.round(Math.min(Math.ceil(baseCrops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE))*.95*.95*1.05*1.02); // 5% fewer, another 5% fewer, then 5% more, then 2% more crops needed (about 3.3% under the base rule), every round
+  const needCount=Math.round(Math.min(Math.ceil(baseCrops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE))*.95*.95*1.05*1.02*1.03); // 5% fewer, another 5% fewer, then 5% more, 2% more, 3% more crops needed (about 0.4% under the base rule), every round
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,len,
     hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
     drain:3.0+rd*.4, // stamina drain is the same on every level (it only changes by round)
