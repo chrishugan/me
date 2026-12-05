@@ -410,10 +410,6 @@ const Platform={
   showRewardedAd(onReward,onFail){if(this.simulateNoAd||navigator.onLine===false){setTimeout(()=>onFail&&onFail('no_ad'),0);return}
     const ov=document.getElementById('ad');ov.hidden=false;let t=3; // prototype: rewarded ads are a 3-second countdowndocument.getElementById('adT').textContent=t;
     const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onReward()}},1000)},
-  // Forced (interstitial, non-rewarded) ad. Call onDone when it closes, or right away if none can be shown.
-  showInterstitial(onDone){if(this.simulateNoAd||navigator.onLine===false){setTimeout(onDone,0);return}
-    const ov=document.getElementById('ad');ov.hidden=false;let t=2; // prototype: the forced ad is a quick 2-second countdowndocument.getElementById('adT').textContent=t;
-    const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onDone()}},1000)},
   // Banner ad (320×50) at the bottom while playing a round. The game already leaves the space for it (#bannerAd);
   // in the app, load/show the SDK's banner here and hide it in hideBanner.
   showBanner(){},hideBanner(){},
@@ -1136,7 +1132,6 @@ const FINISH_ADS_PER_DAY=3;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const finishAdsUsed=()=>save.finishDay===today()?(save.finishAds||0):0;
 function win(adFinish){clearRun();SFX.win(FD().round===5);
-  save.winsSinceAd=(save.winsSinceAd||0)+1; // counts toward the forced ad every FORCED_AD_EVERY rounds cleared
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   save.at=fieldIx+1; // cleared: next time the player continues from the next round
@@ -1221,17 +1216,7 @@ function renderFields(){
 function showFields(){hideAll();viewLevel=Math.floor(fieldIx/5);renderFields();$('start').hidden=false}
 $('fields').addEventListener('click',e=>{if(e.target.closest('#jumpGo')){jumpTo();return}const v=e.target.closest('.lvb');if(v&&!v.disabled){viewLevel+=+v.dataset.d;renderFields();return}const b=e.target.closest('.fl');if(b&&!b.disabled){const r=savedRun(),gi=+b.dataset.f;if(r&&r.fieldIx===gi)resumeSaved(r);else begin(gi)}});
 $('again').onclick=()=>begin();
-// Forced ad: every FORCED_AD_EVERY rounds cleared, leaving the win screen (Next or All levels) plays an ad first.
-// Skipped for good once the player has bought any coin pack, and skipped (that once) if they chose to watch
-// a rewarded ad (2× bonus, finish ad, revive, free coins) since the last forced ad was due.
-const FORCED_AD_EVERY=3;
-function leaveWin(go){
-  if(save.paid||(save.winsSinceAd||0)<FORCED_AD_EVERY||adBusy){go();return}
-  save.winsSinceAd=0;
-  if(save.adSinceForced){save.adSinceForced=false;persist();go();return}
-  persist();adBusy=true;Platform.showInterstitial(()=>{adBusy=false;go()});
-}
-$('next').onclick=()=>leaveWin(()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1));
+$('next').onclick=()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1);
 // new level: start round 1 right away and show the level number and farm name over the field for 3 s
 let lvtTimer=0;
 function levelIntro(ix){
@@ -1242,7 +1227,7 @@ function levelIntro(ix){
   ov.classList.remove('out');ov.hidden=false;
   clearTimeout(lvtTimer);lvtTimer=setTimeout(()=>{ov.classList.add('out');lvtTimer=setTimeout(()=>ov.hidden=true,500)},3000);
 }
-$('toFields').onclick=showFields;$('toFields2').onclick=()=>leaveWin(showFields);
+$('toFields').onclick=showFields;$('toFields2').onclick=showFields;
 $('revive').onclick=()=>{
   if(save.coins<REVIVE_COST||st.revived)return;save.coins-=REVIVE_COST;persist();
   doRevive();
@@ -1253,7 +1238,7 @@ let adLast=-1e9;
 let adBusy=false;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>{t.hidden=true},2800)}
 const playAd=(cb,onFail)=>{if(adBusy)return;adBusy=true;
-  Platform.showRewardedAd(()=>{adBusy=false;save.adSinceForced=true;persist();cb()},()=>{adBusy=false;SFX.error();toast('No ad available right now. Try again later.');onFail&&onFail()})};
+  Platform.showRewardedAd(()=>{adBusy=false;cb()},()=>{adBusy=false;SFX.error();toast('No ad available right now. Try again later.');onFail&&onFail()})};
 $('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;st.atGateC=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
 $('coinFinish').onclick=()=>{if(!st.atGateC||save.coins<COIN_FINISH_COST)return;st.atGateC=false;st.atGate=false;save.coins-=COIN_FINISH_COST;persist();SFX.buy();$('over').hidden=true;win(true)};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
