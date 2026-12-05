@@ -34,7 +34,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .howHead{position:sticky;top:-22px;z-index:2;display:flex;align-items:center;gap:10px;margin:-22px -20px 4px;padding:14px 20px 8px;background:var(--card);border-bottom:2px solid rgba(42,26,14,.15)}.howHead h2{flex:1;margin:0 44px 0 0;text-align:center}
 .howBack{flex:none;width:44px;height:40px;border:3px solid var(--ink);border-radius:12px;background:var(--straw);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}.howBack:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .smRow{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}.smRow .btn.howSm{margin:0}
-.btn.noAds{background:#fff;color:var(--barn);border-color:var(--barn);font-size:14px;min-height:32px;padding:0 14px}
+.btn.noAds{background:#fff;color:var(--barn);border-color:var(--barn);font-size:13px;min-height:36px;padding:0 10px}
 .btn.noAds.on{color:#2e7d32;border-color:#2e7d32}
 .btn.howSm{display:block;width:auto;min-width:0;margin:6px auto 10px;padding:0 16px;font-size:15px;min-height:36px}
 .card.rules,.card.rules ul,.card.rules li,.card.rules h3{text-align:left}.rules h2{text-align:center}.rules h3{font:18px 'Lilita One',sans-serif;margin:14px 0 4px;color:var(--ink)}.rules ul{margin:0;padding-left:20px;font-size:14px;line-height:1.4}.rules li{margin:3px 0}.rules .btn{margin-top:14px}
@@ -131,7 +131,6 @@ details.how summary{font-weight:800;cursor:pointer}
       <p>Every stroke of the rake pulls you forward. Stop raking, stop moving.</p>
       <button class="btn alt" id="shop1">Rake shop</button>
       <div class="smRow"><button class="btn alt howSm" id="howBtn">📖 How to play</button><button class="btn alt howSm sndBtn" data-snd>🔊 Sound on</button></div>
-      <button class="btn alt howSm noAds" data-noads>🚫 No ads · 1 month $0.99</button>
       <button class="btn" id="continueBtn">▶ Continue</button>
       <div id="fields"></div>
       <div class="note" id="best"></div>
@@ -196,8 +195,7 @@ details.how summary{font-weight:800;cursor:pointer}
       <button class="btn" id="resume">Resume</button>
       <button class="btn alt" id="restart">Restart round</button>
       <button class="btn alt" id="pickLevel">Choose level</button>
-      <button class="btn alt howSm sndBtn" data-snd>🔊 Sound on</button>
-      <button class="btn alt howSm noAds" data-noads>🚫 No ads · 1 month $0.99</button>
+      <div class="smRow"><button class="btn alt howSm sndBtn" data-snd>🔊 Sound on</button><button class="btn alt howSm noAds" data-noads>🚫 No ads</button></div>
       <div class="note">Leaving the round keeps the coins you've earned so far.</div>
     </div>
   </div>
@@ -247,6 +245,14 @@ details.how summary{font-weight:800;cursor:pointer}
   </div>
 
   <div class="toast" id="toast" hidden role="status"></div>
+  <div class="ov" id="noAdsOv" hidden style="z-index:4">
+    <div class="card">
+      <h2>No ads</h2>
+      <p>No banner ads for <b>1 month</b>.</p>
+      <button class="btn" id="noAdsBuy">$0.99 · 1 month no ads</button>
+      <button class="btn alt" id="noAdsCancel">Not now</button>
+    </div>
+  </div>
   <div class="ov" id="ad" hidden style="z-index:5;background:#111">
     <div class="card" style="background:#222;color:#fff;border-color:#000">
       <h2 style="color:#ffd34d">Ad playing…</h2>
@@ -1266,9 +1272,11 @@ document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{save.mute=!sav
 sndLabel();
 // No ads button (home screen and pause menu): $0.99 for a month without the banner ad. Ads you choose to watch for rewards stay.
 function noAdsLabel(){document.querySelectorAll('[data-noads]').forEach(b=>{const on=noAds();b.classList.toggle('on',on);
-  b.textContent=on?'✓ No ads until '+new Date(save.noAdsUntil).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'🚫 No ads · 1 month $0.99'})}
-document.querySelectorAll('[data-noads]').forEach(b=>b.onclick=()=>{if(noAds()){toast('No ads is on until '+new Date(save.noAdsUntil).toLocaleDateString());return}
-  Platform.buyNoAds(until=>{SFX.buy();save.noAdsUntil=until;persist();noAdsLabel();syncBanner();toast('No ads for a month. Thanks!')})});
+  b.textContent=on?'✓ No ads':'🚫 No ads'})}
+// tapping "No ads" opens a small offer: $0.99 for one month with no ads
+document.querySelectorAll('[data-noads]').forEach(b=>b.onclick=()=>{if(noAds()){toast('No ads until '+new Date(save.noAdsUntil).toLocaleDateString(undefined,{month:'short',day:'numeric'}));return}$('noAdsOv').hidden=false});
+$('noAdsCancel').onclick=()=>{$('noAdsOv').hidden=true};
+$('noAdsBuy').onclick=()=>Platform.buyNoAds(until=>{SFX.buy();save.noAdsUntil=until;persist();$('noAdsOv').hidden=true;noAdsLabel();syncBanner();toast('No ads for a month. Thanks!')});
 noAdsLabel();
 $('howBtn').onclick=()=>{$('start').hidden=true;$('how').hidden=false;$('how').querySelector('.card').scrollTop=0};
 $('howClose').onclick=$('howBack').onclick=()=>{$('how').hidden=true;$('start').hidden=false};
