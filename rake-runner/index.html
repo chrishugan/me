@@ -1149,7 +1149,7 @@ function win(adFinish){clearRun();SFX.win(FD().round===5);
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   save.at=fieldIx+1; // cleared: next time the player continues from the next round
-  let bonus=adFinish?0:first?f.reward:Math.round(f.reward*.2); // finished with an ad: next round unlocks, but no clear bonus
+  let bonus=adFinish?0:first?Math.max(1,f.reward-3):Math.round(f.reward*.2); // first clear pays 3 coins less (at least 1); replays still 20% of the full bonus // finished with an ad: next round unlocks, but no clear bonus
   // Golden Rake: 1.25× on the clear bonus too
   if(rake().allCoins){const rb=bonus*rake().mult;bonus=Math.floor(rb)+(Math.random()<rb%1?1:0)}
   const dbl=!adFinish&&!!save.nextDouble;if(dbl){bonus*=2;save.nextDouble=false}

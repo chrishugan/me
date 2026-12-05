@@ -62,7 +62,7 @@ Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-pol
   - when rows are packed closer than the usual 3 m, each row gets proportionally fewer rocks/puddles, so hazards per metre stay the same as level 1
   - Checked with a simulated player limited to 6–10 taps/swipes per second: every round passes at levels 50, 100, 200, 500 and 1000 (level 1 round 5 is the hardest for slow players because its crops, and so stamina refills, are far apart)
   - stamina drain/sec = 3.0 + rd*0.4 (3.0 / 3.4 / 3.8 / 4.2 / 4.6 for rounds 1–5), the same on every level. All stamina numbers (drain, 1.6 per stroke, 2.5 per miss, +5 per crop, +15 golden carrot, +1 on a Perfect) never change with level, even at level 200,000.
-  - clear bonus = [20,30,45,65,100][rd] × 0.25 (75% less: 5, 8, 11, 16, 25 on Level 1) × (1 + L*0.15); replays pay 20% (rewards still grow 15% per level; this is not difficulty)
+  - clear bonus = [20,30,45,65,100][rd] × 0.25 (75% less) × (1 + L*0.15), then **3 coins less on a first clear** (never below 1): 2, 5, 8, 13, 22 on Level 1 (was 5, 8, 11, 16, 25). Replays pay 20% of the bonus before the −3 (rewards still grow 15% per level; this is not difficulty)
   - levels 1 and 2 are gentler for new players: 80% / 90% of the normal rock/puddle chance and golden carrots about 14% of crops instead of 6%
   - every field is laid out from a fixed seed (its global round index), so replaying a round always gives the same crops, hazards and positions
 - 10 worlds cycle in this order (farms first, then wilder places; bright and dark alternate). Every world keeps the same road, rows, crops, hazards, fence line and rake; only scenery changes:
