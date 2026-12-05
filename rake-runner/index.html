@@ -366,6 +366,10 @@ function themeAt(L){
   return t;
 }
 const lvHard=L=>1+L*.0001;
+// More rocks from Level 60 on, growing slowly forever but flattening out, so fields stay beatable:
+// Level 60 ≈ +1%, 100 ≈ +19%, 200 ≈ +34%, 1,000 ≈ +60%, 10,000 ≈ +94%, and it tops out at +100% (from about Level 15,000 on).
+// Only rocks are added (the puddle count stays the same), and one row is always open as before.
+const rockMore=L=>L<59?1:Math.min(2,1+.1*Math.log2(1+(L-58)/15));
 const HAZ_HALF=.05; // tiny allowance so a rock/puddle whose centre touches the band's far edge counts
 const FORK_LAST=.07; // with the Pitchfork, a rock you haven't raked trips you only in this last stretch of the band (m)
 const CROP_MIN=0.3; // a crop can still be raked until it is this close (it is drawn under the rake head by then), so a late tap still counts
@@ -398,7 +402,7 @@ function fieldAt(gi){
   // the share you must collect drops as crops pile up, so the number needed never outpaces a human
   const needCount=Math.round(Math.min(Math.ceil(baseCrops*[.75,.70,.65,.60,.55][rd]),Math.ceil(len*HUMAN_PACE))*.95*.95*1.05*1.02*1.03); // 5% fewer, another 5% fewer, then 5% more, 2% more, 3% more crops needed (about 0.4% under the base rule), every round
   return Object.assign({},th,{level:L+1,round:rd+1,theme:th.name,name:R.name,kinds:R.kinds,tag:R.tag,len,
-    hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
+    hz:(.22+rd*.06)*lvHard(Math.min(L,999))*earlyEase(L)*rockMore(L),rockX:rockMore(L), // rock/puddle chance stops growing at level 1000 (+10%); field length is unchanged
     drain:3.0+rd*.4, // stamina drain is the same on every level (it only changes by round)
     need:needCount/crops,needCount,
     reward:Math.round([20,30,45,65,100][rd]*.25*(1+L*.15)), // clear bonus is 75% less than the original [20,30,45,65,100]
@@ -521,7 +525,7 @@ const VIEW_AHEAD=90;
 function release(){if(!st.pend)return;while(st.pi<st.pend.length&&st.pend[st.pi].w-st.dist<VIEW_AHEAD)st.objs.push(st.pend[st.pi++])}
 function spawn(){
   if(st.laid){release();return}st.laid=true;
-  const f=FD(),rng=st.rng,ps=Math.min(.8,.45*(f.puddles||1));
+  const f=FD(),rng=st.rng,ps=Math.min(.8,.45*(f.puddles||1))/(f.rockX||1); // extra hazards from rockMore are all rocks
   const haz=()=>rng()<ps?'puddle':'rock';
   // lay out the rows, then pick exactly cropTarget(f) of them to hold a crop
   // rows are about 3 m apart; when a field needs more crops than that fits, rows move closer together (never under 1.3 m)
