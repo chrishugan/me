@@ -1095,10 +1095,10 @@ function hud(){
   if(st.streak>=3){const h='x'+st.streak+' Perfect streak'+(st.streak>=5?'<span class="x2"><i class="coin"></i>x2</span>':'');if(sk.innerHTML!==h)sk.innerHTML=h;/* x3, x4, x5... up 1 each Perfect; from 5 on a little coin badge shows coins are doubled */sk.style.opacity=1}else sk.style.opacity=0;
 }
 let lastAutosave=0;
-// banner ad: shown only on the pause menu, the round-cleared screen and the out-of-stamina screen (never during gameplay)
+// banner ad: shown only on the pause menu, the round-cleared screen and both fail screens (out of stamina, not enough crops); never during gameplay
 let bannerOn=false;
 function noAds(){return (save.noAdsUntil||0)>Date.now()} // No ads month bought and not run out yet
-function syncBanner(){const on=!!st&&(!$('pause').hidden||!$('win').hidden||(!$('over').hidden&&!st.failGate))&&!noAds();if(on===bannerOn)return;bannerOn=on;
+function syncBanner(){const on=!!st&&(!$('pause').hidden||!$('win').hidden||!$('over').hidden)&&!noAds();if(on===bannerOn)return;bannerOn=on;
   wrap.classList.toggle('banner',on);resize();if(on)Platform.showBanner();else Platform.hideBanner()}
 function loop(ts){
   const t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;syncBanner();
