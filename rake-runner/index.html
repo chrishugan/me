@@ -22,7 +22,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wrap.banner{--ban:50px}
 .banner-ad{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(320px,100%);height:50px;display:none;z-index:3}
 .wrap.banner .banner-ad{display:flex}
-.banner-ad span{height:50px;width:100%;display:flex;align-items:center;justify-content:center;background:#2c2c2c;color:#bbb;font:700 13px Nunito,system-ui,sans-serif;letter-spacing:.04em}
+.banner-ad span{height:50px;width:100%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:rgba(255,255,255,.75);border:0;outline:0;box-shadow:none;font:700 12px Nunito,system-ui,sans-serif;letter-spacing:.04em} /* no frame or border: just the ad space */
 .hud{position:absolute;left:0;right:0;top:0;padding:8px 12px 6px;display:flex;gap:8px;align-items:center;pointer-events:none}
 .pill{background:rgba(42,26,14,.72);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;white-space:nowrap;font-size:15px}
 .pill b{color:var(--straw)}
@@ -122,7 +122,7 @@ details.how summary{font-weight:800;cursor:pointer}
   <div class="where" id="where"></div>
   <button class="menuBtn" id="menuBtn" aria-label="Open menu">☰ Menu</button>
   <div class="streak" id="streak"></div>
-  <div class="banner-ad" id="bannerAd" aria-label="Advertisement"><span>AD · 320 × 50 banner</span></div>
+  <div class="banner-ad" id="bannerAd" aria-label="Advertisement"><span>Ad</span></div>
   <div class="hint" id="hint">Swipe ↓ (or tap) to rake · swipe ← → to change rows</div>
 
   <div class="ov" id="start">
