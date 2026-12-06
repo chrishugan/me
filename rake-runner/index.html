@@ -20,7 +20,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* banner ad: only the 320x50 ad box itself sits over the bottom of the field while a round is on screen; everything around it is gameplay */
 .wrap{--ban:0px}
 .wrap.banner{--ban:50px}
-.banner-ad{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(320px,100%);height:50px;display:none;z-index:3}
+.banner-ad{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(320px,100%);height:50px;display:none;z-index:4}
+.wrap.banner .ov{padding-bottom:70px}
 .wrap.banner .banner-ad{display:flex}
 .banner-ad span{height:50px;width:100%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:rgba(255,255,255,.75);border:0;outline:0;box-shadow:none;font:700 12px Nunito,system-ui,sans-serif;letter-spacing:.04em} /* no frame or border: just the ad space */
 .hud{position:absolute;left:0;right:0;top:0;padding:8px 12px 6px;display:flex;gap:8px;align-items:center;pointer-events:none}
@@ -245,10 +246,10 @@ details.how summary{font-weight:800;cursor:pointer}
   </div>
 
   <div class="toast" id="toast" hidden role="status"></div>
-  <div class="ov" id="noAdsOv" hidden style="z-index:4">
+  <div class="ov" id="noAdsOv" hidden style="z-index:6">
     <div class="card">
       <h2>No ads</h2>
-      <p>No banner ads for <b>1 month</b>.</p>
+      <p>No ads for <b>1 month</b>: no banner and no ad between rounds.</p>
       <button class="btn" id="noAdsBuy">$0.99 · 1 month no ads</button>
       <button class="btn alt" id="noAdsCancel">Not now</button>
     </div>
@@ -430,6 +431,11 @@ const Platform={
   // No ads for a month ($0.99, product id noads_1month). In the app: a StoreKit 1-month subscription (auto-renewable,
   // or non-renewing); call onSuccess(expiryMs) only after Apple confirms it, with the date it runs out.
   buyNoAds(onSuccess){onSuccess(Date.now()+30*24*3600*1000)}, // prototype: no payment, 30 days
+  // Forced (interstitial, non-rewarded) ad. Call onDone when it closes, or right away if none can be shown.
+  showInterstitial(onDone){if(this.simulateNoAd||navigator.onLine===false){setTimeout(onDone,0);return}
+    const ov=document.getElementById('ad');ov.hidden=false;let t=2; // prototype: a quick 2-second countdown
+    document.getElementById('adT').textContent=t;
+    const iv=setInterval(()=>{t--;document.getElementById('adT').textContent=t;if(t<=0){clearInterval(iv);ov.hidden=true;onDone()}},1000)},
   buyCoins(productId,coins,onSuccess){onSuccess()} // prototype: no payment
 };
 {const s=Platform.load();if(s&&s.owned)save=Object.assign(save,s)}
@@ -1081,10 +1087,10 @@ function hud(){
   if(st.streak>=3){const h='x'+st.streak+' Perfect streak'+(st.streak>=5?'<span class="x2"><i class="coin"></i>x2</span>':'');if(sk.innerHTML!==h)sk.innerHTML=h;/* x3, x4, x5... up 1 each Perfect; from 5 on a little coin badge shows coins are doubled */sk.style.opacity=1}else sk.style.opacity=0;
 }
 let lastAutosave=0;
-// banner ad: shown while a round is being played or paused, hidden on the start screen, win/fail screens and menus
+// banner ad: shown only on the pause menu and the round-cleared screen (never during gameplay)
 let bannerOn=false;
 function noAds(){return (save.noAdsUntil||0)>Date.now()} // No ads month bought and not run out yet
-function syncBanner(){const on=!!st&&(running||!$('pause').hidden)&&!noAds();if(on===bannerOn)return;bannerOn=on;
+function syncBanner(){const on=!!st&&(!$('pause').hidden||!$('win').hidden)&&!noAds();if(on===bannerOn)return;bannerOn=on;
   wrap.classList.toggle('banner',on);resize();if(on)Platform.showBanner();else Platform.hideBanner()}
 function loop(ts){
   const t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;syncBanner();
@@ -1150,6 +1156,7 @@ const FINISH_ADS_PER_DAY=3;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const finishAdsUsed=()=>save.finishDay===today()?(save.finishAds||0):0;
 function win(adFinish){clearRun();SFX.win(FD().round===5);
+  save.winsSinceAd=(save.winsSinceAd||0)+1; // counts toward the forced ad every FORCED_AD_EVERY rounds cleared
   running=false;const f=FD();
   const first=save.cleared<=fieldIx;if(first)save.cleared=fieldIx+1;
   save.at=fieldIx+1; // cleared: next time the player continues from the next round
@@ -1234,7 +1241,17 @@ function renderFields(){noAdsLabel();
 function showFields(){hideAll();viewLevel=Math.floor(fieldIx/5);renderFields();$('start').hidden=false}
 $('fields').addEventListener('click',e=>{if(e.target.closest('#jumpGo')){jumpTo();return}const v=e.target.closest('.lvb');if(v&&!v.disabled){viewLevel+=+v.dataset.d;renderFields();return}const b=e.target.closest('.fl');if(b&&!b.disabled){const r=savedRun(),gi=+b.dataset.f;if(r&&r.fieldIx===gi)resumeSaved(r);else begin(gi)}});
 $('again').onclick=()=>begin();
-$('next').onclick=()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1);
+// Forced ad: every FORCED_AD_EVERY rounds cleared, leaving the round-cleared screen (Next or All levels) plays an ad first.
+// Never for players who bought coins or have No ads; skipped (that once) if they chose to watch a rewarded ad
+// (2× bonus, finish ad, revive, free coins) since the last forced ad was due.
+const FORCED_AD_EVERY=4;
+function leaveWin(go){
+  if(save.paid||noAds()||(save.winsSinceAd||0)<FORCED_AD_EVERY||adBusy){go();return}
+  save.winsSinceAd=0;
+  if(save.adSinceForced){save.adSinceForced=false;persist();go();return}
+  persist();adBusy=true;Platform.showInterstitial(()=>{adBusy=false;go()});
+}
+$('next').onclick=()=>leaveWin(()=>FD().round===5?levelIntro(fieldIx+1):begin(fieldIx+1));
 // new level: start round 1 right away and show the level number and farm name over the field for 3 s
 let lvtTimer=0;
 function levelIntro(ix){
@@ -1245,7 +1262,7 @@ function levelIntro(ix){
   ov.classList.remove('out');ov.hidden=false;
   clearTimeout(lvtTimer);lvtTimer=setTimeout(()=>{ov.classList.add('out');lvtTimer=setTimeout(()=>ov.hidden=true,500)},3000);
 }
-$('toFields').onclick=showFields;$('toFields2').onclick=showFields;
+$('toFields').onclick=showFields;$('toFields2').onclick=()=>leaveWin(showFields);
 $('revive').onclick=()=>{
   if(save.coins<REVIVE_COST||st.revived)return;save.coins-=REVIVE_COST;persist();
   doRevive();
@@ -1256,7 +1273,7 @@ let adLast=-1e9;
 let adBusy=false;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.tm);toast.tm=setTimeout(()=>{t.hidden=true},2800)}
 const playAd=(cb,onFail)=>{if(adBusy)return;adBusy=true;
-  Platform.showRewardedAd(()=>{adBusy=false;cb()},()=>{adBusy=false;SFX.error();toast('No ad available right now. Try again later.');onFail&&onFail()})};
+  Platform.showRewardedAd(()=>{adBusy=false;save.adSinceForced=true;persist();cb()},()=>{adBusy=false;SFX.error();toast('No ad available right now. Try again later.');onFail&&onFail()})};
 $('adFinish').onclick=()=>{if(!st.atGate)return;playAd(()=>{if(!st.atGate)return;st.atGate=false;st.atGateC=false;save.finishAds=finishAdsUsed()+1;save.finishDay=today();persist();$('over').hidden=true;win(true)})};
 $('coinFinish').onclick=()=>{if(!st.atGateC||save.coins<COIN_FINISH_COST)return;st.atGateC=false;st.atGate=false;save.coins-=COIN_FINISH_COST;persist();SFX.buy();$('over').hidden=true;win(true)};
 $('adRevive').onclick=()=>{if(st.revived)return;playAd(doRevive)};
