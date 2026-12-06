@@ -1,7 +1,7 @@
 # Rake Runner
 
 A first-person mobile farming runner game, intended for the iOS App Store.
-`index.html` is a complete, playable browser prototype (single file, HTML canvas, no dependencies besides Google Fonts). Treat it as the reference for gameplay and tuning when building the real app.
+`index.html` is a complete, playable browser prototype (single file, HTML canvas, no outside dependencies: it works fully offline). Treat it as the reference for gameplay and tuning when building the real app.
 
 ## Goal for this project
 Turn the prototype into a shippable iOS game (suggested: Unity or Godot, low-poly cartoon 3D), keeping the gameplay rules and numbers below unless the owner asks to change them.
@@ -197,3 +197,8 @@ All sounds are generated in code (Web Audio, the `SFX` object in index.html); th
 - Fields keep growing forever (Level 100,000 has about 157,000 crops), so a round is laid out once from its seed and objects only become "live" (checked and drawn each frame) when they are within 90 m ahead. Earlier the layout step got slower and slower with field size and froze the game when tapping a round at very high levels.
 - A paused round only saves what is in view plus how far through the field it is; on resume the field is laid out again from its seed, so the saved data stays a few KB at any level.
 - Measured: starting a round takes under 1 ms at Level 100, about 0.2 s at Level 100,000, and the game holds 60 fps at any level.
+
+
+## Fonts
+- The two fonts, **Lilita One** (titles and buttons) and **Nunito** (text, one variable-weight file), are packed into `index.html` as embedded WOFF2 (latin and latin-ext characters, about 115 KB in total), so the game never downloads anything from Google Fonts or anywhere else. This is needed for YouTube Playables and makes the game work offline.
+- Both fonts are under the SIL Open Font License 1.1, which allows embedding them in games, including paid apps. The licence texts are in `fonts/OFL-LilitaOne.txt` and `fonts/OFL-Nunito.txt`; keep them with the game (for example in the app's credits or licences screen).
